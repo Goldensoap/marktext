@@ -350,12 +350,66 @@ func (a *App) ActionToggleSidebar() {
 	a.RefreshWindowChrome()
 }
 
-// ActionSetTheme switches the active MarkText color palette.
+// ActionSetTheme switches the active MarkText color palette and updates the
+// native window frame appearance.
 func (a *App) ActionSetTheme(themeID string) {
 	p := theme.Get(themeID)
 	a.Prefs.Theme = p.ID
+	if a.Win != nil {
+		a.syncNativeWindowAppearance()
+	}
 	a.SavePreferences()
 	a.RefreshWindowChrome()
+}
+
+// ActionCenterWindow dynamically resizes and centers the window within the
+// current display's usable work area.
+func (a *App) ActionCenterWindow() {
+	if a.Win == nil {
+		return
+	}
+	if a.Win.IsFullScreen() {
+		a.Win.SetFullScreen(false)
+	}
+	if a.Win.IsMaximized() {
+		a.Win.Unmaximize()
+	}
+	disp := mygo.Screen.DisplayMatching(a.Win.Bounds())
+	if disp.WorkArea.Width <= 0 || disp.WorkArea.Height <= 0 {
+		disp = ActiveTargetDisplay()
+	}
+	layout := ComputeCenteredWindowLayout(disp.WorkArea)
+	a.ApplyStartupLayout(layout)
+	a.Win.SetMinimumSize(layout.MinWidth, layout.MinHeight)
+	if layout.HasPosition {
+		a.Win.SetBounds(layout.Bounds)
+	} else {
+		a.Win.SetSize(layout.Bounds.Width, layout.Bounds.Height)
+		a.Win.Center()
+	}
+}
+
+// EnsureWindowFitsDisplay refits and re-centers the window when display
+// topology or DPI scaling changes leave the window overflowing the screen.
+func (a *App) EnsureWindowFitsDisplay() {
+	if a.Win == nil || a.Win.IsMaximized() || a.Win.IsFullScreen() {
+		return
+	}
+	cur := a.Win.Bounds()
+	disp := mygo.Screen.DisplayMatching(cur)
+	if disp.WorkArea.Width <= 0 || disp.WorkArea.Height <= 0 {
+		disp = ActiveTargetDisplay()
+	}
+	if NeedsDisplayRefit(cur, disp.WorkArea) {
+		layout := ComputeCenteredWindowLayout(disp.WorkArea)
+		a.ApplyStartupLayout(layout)
+		a.Win.SetMinimumSize(layout.MinWidth, layout.MinHeight)
+		if layout.HasPosition {
+			a.Win.SetBounds(layout.Bounds)
+		} else {
+			a.Win.Center()
+		}
+	}
 }
 
 // ActionCycleTheme advances to the next built-in MarkText palette.

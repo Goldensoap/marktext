@@ -92,6 +92,7 @@ type Catalog struct {
 		ToggleSidebar     string
 		ToggleTabBar      string
 		ToggleToolbar     string
+		CenterWindow      string
 		ShowFiles         string
 		ShowOutline       string
 		CommandPalette    string
@@ -363,6 +364,7 @@ var zhCNCatalog = func() Catalog {
 	c.Menu.ToggleSidebar = "切换侧边栏"
 	c.Menu.ToggleTabBar = "切换标签栏"
 	c.Menu.ToggleToolbar = "切换工具栏"
+	c.Menu.CenterWindow = "动态居中窗口"
 	c.Menu.ShowFiles = "显示文件树"
 	c.Menu.ShowOutline = "显示大纲目录"
 	c.Menu.CommandPalette = "命令面板…"
@@ -618,6 +620,7 @@ var enCatalog = func() Catalog {
 	c.Menu.ToggleSidebar = "Toggle Sidebar"
 	c.Menu.ToggleTabBar = "Toggle Tab Bar"
 	c.Menu.ToggleToolbar = "Toggle Toolbar"
+	c.Menu.CenterWindow = "Center Window"
 	c.Menu.ShowFiles = "Show Files"
 	c.Menu.ShowOutline = "Show Outline"
 	c.Menu.CommandPalette = "Command Palette…"

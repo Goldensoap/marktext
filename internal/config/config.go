@@ -54,8 +54,6 @@ type Preferences struct {
 	EndOfLine             string   `json:"endOfLine"`
 	EnsureTrailingNewline bool     `json:"ensureTrailingNewline"`
 	BulletListMarker      string   `json:"bulletListMarker"`
-	WindowWidth           int      `json:"windowWidth"`  // Logical pixels; clamped to [720, 3840].
-	WindowHeight          int      `json:"windowHeight"` // Logical pixels; clamped to [480, 2160].
 	LastFolder            string   `json:"lastFolder"`
 	OpenFiles             []string `json:"openFiles"`
 	RecentFiles           []string `json:"recentFiles"`
@@ -80,15 +78,13 @@ func Default() Preferences {
 		AutoSaveDelayMs:       3000,
 		ShowSidebar:           true,
 		SidebarTab:            SidebarFiles,
-		SidebarWidth:          250,
+		SidebarWidth:          230,
 		ShowTabBar:            true,
 		ShowToolbar:           true,
 		ShowStatusBar:         true,
 		EndOfLine:             EOLLF,
 		EnsureTrailingNewline: true,
 		BulletListMarker:      "-",
-		WindowWidth:           1280,
-		WindowHeight:          820,
 		OpenFiles:             []string{},
 		RecentFiles:           []string{},
 		RecentFolders:         []string{},
@@ -129,9 +125,7 @@ func (p *Preferences) Normalize() {
 	}
 	p.TabSize = clampInt(p.TabSize, 2, 8, 4)
 	p.AutoSaveDelayMs = clampInt(p.AutoSaveDelayMs, 500, 60000, 3000)
-	p.SidebarWidth = clampInt(p.SidebarWidth, 180, 480, 250)
-	p.WindowWidth = clampInt(p.WindowWidth, 720, 3840, 1280)
-	p.WindowHeight = clampInt(p.WindowHeight, 480, 2160, 820)
+	p.SidebarWidth = clampInt(p.SidebarWidth, 180, 480, 230)
 	if p.OpenFiles == nil {
 		p.OpenFiles = []string{}
 	}

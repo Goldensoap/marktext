@@ -41,6 +41,7 @@ func (a *App) renderCommandPalette(c *ui.Context) {
 		{ID: "mode-read", Title: tr.Menu.ReadMode, Keywords: "read only 阅读 只读"},
 		{ID: "toggle-focus", Title: tr.Menu.FocusMode, Keywords: "focus 专注", Shortcut: command.Shortcut{Key: ui.KeyF8}},
 		{ID: "toggle-sidebar", Title: tr.Menu.ToggleSidebar, Keywords: "sidebar 侧边栏", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyJ}},
+		{ID: "center-window", Title: tr.Menu.CenterWindow, Keywords: "center window fit 动态 居中 窗口 屏幕", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.Key0}},
 		{ID: "show-outline", Title: tr.Menu.ShowOutline, Keywords: "outline toc 大纲 目录"},
 		{ID: "find-folder", Title: tr.Menu.FindInFolder, Keywords: "search folder 搜索 查找 文件夹", Shortcut: command.Shortcut{Mods: ui.Cmd | ui.Shift, Key: ui.KeyF}},
 		{ID: "cycle-theme", Title: tr.Menu.Theme + " · " + theme.Next(a.Prefs.Theme).DisplayName(), Keywords: "theme dark light 主题 深色 浅色"},
@@ -78,6 +79,8 @@ func (a *App) renderCommandPalette(c *ui.Context) {
 		a.ActionToggleFocusMode()
 	case "toggle-sidebar":
 		a.ActionToggleSidebar()
+	case "center-window":
+		a.ActionCenterWindow()
 	case "show-outline":
 		a.Prefs.ShowSidebar = true
 		a.Prefs.SidebarTab = config.SidebarOutline

@@ -280,6 +280,11 @@ func (a *App) BuildMenu() *mygo.Menu {
 				},
 				mygo.Separator(),
 				{
+					Label:       tr.Menu.CenterWindow,
+					Accelerator: "CmdOrCtrl+0",
+					Click:       func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionCenterWindow() }) },
+				},
+				{
 					Label:       tr.Menu.CommandPalette,
 					Accelerator: "CmdOrCtrl+Shift+P",
 					Click:       func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.Palette.Open = true }) },

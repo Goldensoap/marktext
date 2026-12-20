@@ -14,6 +14,7 @@ import (
 	"github.com/marktext/marktext/internal/app"
 	"github.com/marktext/marktext/internal/config"
 	"github.com/marktext/marktext/internal/i18n"
+	"github.com/marktext/marktext/internal/theme"
 )
 
 func main() {
@@ -47,6 +48,13 @@ func main() {
 		mygo.App.SetLocale("zh-Hans")
 	}
 
+	activePalette := theme.Get(prefs.Theme)
+	if activePalette.IsDark {
+		mygo.Theme.SetSource(mygo.ThemeDark)
+	} else {
+		mygo.Theme.SetSource(mygo.ThemeLight)
+	}
+
 	editorApp := app.New(cfgPath, prefs)
 	editorApp.OpenStartupPaths(os.Args[1:])
 
@@ -72,15 +80,26 @@ func main() {
 	})
 
 	mygo.App.WhenReady(func() {
-		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:     i18n.T().AppName,
-			Width:     editorApp.Prefs.WindowWidth,
-			Height:    editorApp.Prefs.WindowHeight,
-			MinWidth:  720,
-			MinHeight: 480,
-			StateKey:  "main",
-			Content:   ui.View(editorApp.View),
-		})
+		_ = mygo.App.ClearWindowStates()
+
+		disp := app.ActiveTargetDisplay()
+		layout := app.ComputeCenteredWindowLayout(disp.WorkArea)
+		editorApp.ApplyStartupLayout(layout)
+
+		opts := mygo.WindowOptions{
+			Title:           i18n.T().AppName,
+			Width:           layout.Bounds.Width,
+			Height:          layout.Bounds.Height,
+			MinWidth:        layout.MinWidth,
+			MinHeight:       layout.MinHeight,
+			BackgroundColor: app.PaletteHexColor(theme.Get(editorApp.Prefs.Theme).EditorBg),
+			Content:         ui.View(editorApp.View),
+		}
+		if layout.HasPosition {
+			opts.Position = &mygo.Point{X: layout.Bounds.X, Y: layout.Bounds.Y}
+		}
+
+		win := mygo.NewWindow(opts)
 		editorApp.BindWindow(win)
 	})
 

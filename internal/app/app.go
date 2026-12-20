@@ -117,11 +117,16 @@ func (a *App) OpenStartupPaths(args []string) {
 }
 
 // BindWindow attaches a live desktop window to App, wiring window close guards,
-// OS menus, and native MyGo locale synchronization.
+// OS menus, display-change refitting, and native MyGo locale synchronization.
 func (a *App) BindWindow(win *mygo.Window) {
 	a.Win = win
 	a.syncMyGoLocale()
+	a.syncNativeWindowAppearance()
 	a.RefreshWindowChrome()
+
+	mygo.Screen.OnDisplaysChanged(func() {
+		a.EnsureWindowFitsDisplay()
+	})
 
 	win.OnClose(func(e *mygo.CloseEvent) {
 		if a.forceClosing {
@@ -137,6 +142,26 @@ func (a *App) BindWindow(win *mygo.Window) {
 		}
 		a.SavePreferences()
 	})
+}
+
+// ApplyStartupLayout tunes responsive sidebar width constraints to match the
+// dynamically computed startup window dimensions.
+func (a *App) ApplyStartupLayout(layout WindowLayout) {
+	if layout.MaxSidebarWidth > 0 && int(a.SidebarWidth) > layout.MaxSidebarWidth {
+		a.SidebarWidth = float32(layout.MaxSidebarWidth)
+	}
+}
+
+func (a *App) syncNativeWindowAppearance() {
+	pal := theme.Get(a.Prefs.Theme)
+	if pal.IsDark {
+		mygo.Theme.SetSource(mygo.ThemeDark)
+	} else {
+		mygo.Theme.SetSource(mygo.ThemeLight)
+	}
+	if a.Win != nil {
+		_ = a.Win.SetBackgroundColor(PaletteHexColor(pal.EditorBg))
+	}
 }
 
 // RefreshWindowChrome updates the OS window title and native menu bar to match
@@ -275,6 +300,9 @@ func (a *App) handleShortcuts(c *ui.Context) {
 	}
 	if c.Shortcut(ui.Cmd, ui.KeyJ) {
 		a.ActionToggleSidebar()
+	}
+	if c.Shortcut(ui.Cmd, ui.Key0) {
+		a.ActionCenterWindow()
 	}
 	if c.Shortcut(ui.Cmd, ui.KeySlash) {
 		a.ActionToggleSourceMode()
