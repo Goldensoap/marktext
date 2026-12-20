@@ -171,12 +171,15 @@ func (a *App) RefreshWindowChrome() {
 		return
 	}
 	tab := a.Docs.Active()
-	title := tab.Title()
-	if tab.Modified() {
-		title = "● " + title
+	if tab == nil {
+		a.Win.SetTitle(i18n.T().AppName)
+	} else {
+		title := tab.Title()
+		if tab.Modified() {
+			title = "● " + title
+		}
+		a.Win.SetTitle(title + " — " + i18n.T().AppName)
 	}
-	title += " — " + i18n.T().AppName
-	a.Win.SetTitle(title)
 	mygo.App.SetMenu(a.BuildMenu())
 }
 

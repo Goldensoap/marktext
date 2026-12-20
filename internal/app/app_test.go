@@ -119,3 +119,40 @@ func TestHeadlessNativeUI_UnsavedTabAlertAndLanguageSwitch(t *testing.T) {
 		t.Fatalf("expected Simplified Chinese UI restored, visible: %v", tt.Texts())
 	}
 }
+
+func TestHeadlessNativeUI_ClosingLastTabShowsEmptyStateWithoutEscalatingNumbers(t *testing.T) {
+	t.Cleanup(func() { i18n.SetLocale(i18n.LocaleZhCN) })
+
+	editorApp := New("", config.Default())
+	// Hide sidebar so only the tab bar's close button matches the accessible label.
+	editorApp.Prefs.ShowSidebar = false
+	tt := ui.NewTester(editorApp.View, 1280, 820)
+
+	if !tt.HasText("未命名-1") {
+		t.Fatalf("expected initial tab 未命名-1")
+	}
+
+	closeErr := tt.Click("关闭 未命名-1")
+	if closeErr != nil {
+		t.Fatalf("click tab close button: %v", closeErr)
+	}
+
+	if len(editorApp.Docs.Tabs) != 0 {
+		t.Fatalf("expected 0 tabs after clicking × on last tab, got %d", len(editorApp.Docs.Tabs))
+	}
+	if tt.HasText("未命名-1") || tt.HasText("未命名-2") {
+		t.Fatalf("expected no untitled tab remaining after closing last tab, visible: %v", tt.Texts())
+	}
+	if !tt.HasText("当前没有打开的标签页") {
+		t.Fatalf("expected empty state message, visible: %v", tt.Texts())
+	}
+
+	// Clicking "新建标签页" on the empty state screen starts back at 未命名-1.
+	newTabErr := tt.Click("新建标签页")
+	if newTabErr != nil {
+		t.Fatalf("click 新建标签页 on empty state: %v", newTabErr)
+	}
+	if len(editorApp.Docs.Tabs) != 1 || !tt.HasText("未命名-1") {
+		t.Fatalf("expected fresh tab to reuse '未命名-1', visible: %v", tt.Texts())
+	}
+}

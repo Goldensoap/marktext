@@ -11,6 +11,8 @@ import (
 // BuildMenu constructs the localized native OS menu bar for MarkText.
 func (a *App) BuildMenu() *mygo.Menu {
 	tr := i18n.T()
+	hasTab := a.Docs.Active() != nil
+	canEdit := hasTab && a.Prefs.EditorMode != config.ModeRead
 
 	recentItems := make([]*mygo.MenuItem, 0, len(a.Prefs.RecentFiles)+len(a.Prefs.RecentFolders)+2)
 	for _, filePath := range a.Prefs.RecentFiles {
@@ -92,16 +94,19 @@ func (a *App) BuildMenu() *mygo.Menu {
 				{
 					Label:       tr.Menu.Save,
 					Accelerator: "CmdOrCtrl+S",
+					Disabled:    !hasTab,
 					Click:       func(*mygo.MenuItem, *mygo.Window) { a.ActionSaveActive() },
 				},
 				{
 					Label:       tr.Menu.SaveAs,
 					Accelerator: "CmdOrCtrl+Shift+S",
+					Disabled:    !hasTab,
 					Click:       func(*mygo.MenuItem, *mygo.Window) { a.PromptSaveAs() },
 				},
 				{
-					Label: tr.Menu.SaveAll,
-					Click: func(*mygo.MenuItem, *mygo.Window) { a.ActionSaveAll() },
+					Label:    tr.Menu.SaveAll,
+					Disabled: !hasTab,
+					Click:    func(*mygo.MenuItem, *mygo.Window) { a.ActionSaveAll() },
 				},
 				{
 					Label:   tr.Menu.AutoSave,
@@ -116,6 +121,7 @@ func (a *App) BuildMenu() *mygo.Menu {
 				{
 					Label:       tr.Menu.ExportHTML,
 					Accelerator: "CmdOrCtrl+E",
+					Disabled:    !hasTab,
 					Click:       func(*mygo.MenuItem, *mygo.Window) { a.PromptExportHTML() },
 				},
 				mygo.Separator(),
@@ -130,6 +136,7 @@ func (a *App) BuildMenu() *mygo.Menu {
 				{
 					Label:       tr.Menu.CloseTab,
 					Accelerator: "CmdOrCtrl+W",
+					Disabled:    !hasTab,
 					Click: func(*mygo.MenuItem, *mygo.Window) {
 						a.updateUI(func() { a.RequestCloseTab(a.Docs.ActiveIndex) })
 					},
@@ -154,6 +161,7 @@ func (a *App) BuildMenu() *mygo.Menu {
 				{
 					Label:       tr.Menu.Find,
 					Accelerator: "CmdOrCtrl+F",
+					Disabled:    !hasTab,
 					Click: func(*mygo.MenuItem, *mygo.Window) {
 						a.updateUI(func() { a.ActionOpenFind() })
 					},
@@ -173,37 +181,37 @@ func (a *App) BuildMenu() *mygo.Menu {
 		{
 			Label: tr.Menu.Paragraph,
 			Submenu: []*mygo.MenuItem{
-				{Label: tr.Menu.Heading1, Accelerator: "CmdOrCtrl+1", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(1) }) }},
-				{Label: tr.Menu.Heading2, Accelerator: "CmdOrCtrl+2", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(2) }) }},
-				{Label: tr.Menu.Heading3, Accelerator: "CmdOrCtrl+3", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(3) }) }},
-				{Label: tr.Menu.Heading4, Accelerator: "CmdOrCtrl+4", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(4) }) }},
-				{Label: tr.Menu.Heading5, Accelerator: "CmdOrCtrl+5", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(5) }) }},
-				{Label: tr.Menu.Heading6, Accelerator: "CmdOrCtrl+6", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(6) }) }},
+				{Label: tr.Menu.Heading1, Accelerator: "CmdOrCtrl+1", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(1) }) }},
+				{Label: tr.Menu.Heading2, Accelerator: "CmdOrCtrl+2", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(2) }) }},
+				{Label: tr.Menu.Heading3, Accelerator: "CmdOrCtrl+3", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(3) }) }},
+				{Label: tr.Menu.Heading4, Accelerator: "CmdOrCtrl+4", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(4) }) }},
+				{Label: tr.Menu.Heading5, Accelerator: "CmdOrCtrl+5", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(5) }) }},
+				{Label: tr.Menu.Heading6, Accelerator: "CmdOrCtrl+6", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHeading(6) }) }},
 				mygo.Separator(),
-				{Label: tr.Menu.PromoteHeading, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionShiftHeading(-1) }) }},
-				{Label: tr.Menu.DemoteHeading, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionShiftHeading(1) }) }},
+				{Label: tr.Menu.PromoteHeading, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionShiftHeading(-1) }) }},
+				{Label: tr.Menu.DemoteHeading, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionShiftHeading(1) }) }},
 				mygo.Separator(),
-				{Label: tr.Menu.Table, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.TableOpen = true }) }},
-				{Label: tr.Menu.CodeFence, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatCodeFence() }) }},
-				{Label: tr.Menu.QuoteBlock, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatQuote() }) }},
-				{Label: tr.Menu.OrderedList, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatOrderedList() }) }},
-				{Label: tr.Menu.BulletList, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatBulletList() }) }},
-				{Label: tr.Menu.TaskList, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatTaskList() }) }},
-				{Label: tr.Menu.HorizontalRule, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionInsertHorizontalRule() }) }},
-				{Label: tr.Menu.FrontMatter, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionInsertFrontMatter() }) }},
+				{Label: tr.Menu.Table, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.TableOpen = true }) }},
+				{Label: tr.Menu.CodeFence, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatCodeFence() }) }},
+				{Label: tr.Menu.QuoteBlock, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatQuote() }) }},
+				{Label: tr.Menu.OrderedList, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatOrderedList() }) }},
+				{Label: tr.Menu.BulletList, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatBulletList() }) }},
+				{Label: tr.Menu.TaskList, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatTaskList() }) }},
+				{Label: tr.Menu.HorizontalRule, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionInsertHorizontalRule() }) }},
+				{Label: tr.Menu.FrontMatter, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionInsertFrontMatter() }) }},
 			},
 		},
 		{
 			Label: tr.Menu.Format,
 			Submenu: []*mygo.MenuItem{
-				{Label: tr.Menu.Bold, Accelerator: "CmdOrCtrl+B", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatBold() }) }},
-				{Label: tr.Menu.Italic, Accelerator: "CmdOrCtrl+I", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatItalic() }) }},
-				{Label: tr.Menu.Strikethrough, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatStrike() }) }},
-				{Label: tr.Menu.Highlight, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHighlight() }) }},
-				{Label: tr.Menu.InlineCode, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatInlineCode() }) }},
-				{Label: tr.Menu.Hyperlink, Accelerator: "CmdOrCtrl+K", Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.openLinkDialog(a.Docs.Active()) }) }},
+				{Label: tr.Menu.Bold, Accelerator: "CmdOrCtrl+B", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatBold() }) }},
+				{Label: tr.Menu.Italic, Accelerator: "CmdOrCtrl+I", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatItalic() }) }},
+				{Label: tr.Menu.Strikethrough, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatStrike() }) }},
+				{Label: tr.Menu.Highlight, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatHighlight() }) }},
+				{Label: tr.Menu.InlineCode, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionFormatInlineCode() }) }},
+				{Label: tr.Menu.Hyperlink, Accelerator: "CmdOrCtrl+K", Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.openLinkDialog(a.Docs.Active()) }) }},
 				mygo.Separator(),
-				{Label: tr.Menu.ClearFormat, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionClearFormat() }) }},
+				{Label: tr.Menu.ClearFormat, Disabled: !canEdit, Click: func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionClearFormat() }) }},
 			},
 		},
 		{

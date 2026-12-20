@@ -7,36 +7,40 @@ import (
 )
 
 // Manager owns the ordered list of open tabs and tracks the active tab index.
+// When all tabs are closed, Tabs is empty and ActiveIndex is -1.
 type Manager struct {
-	Tabs         []*Tab
-	ActiveIndex  int
-	DefaultEOL   string
-	nextID       int
-	nextUntitled int
+	Tabs        []*Tab
+	ActiveIndex int
+	DefaultEOL  string
+	nextID      int
 }
 
 // NewManager creates a Manager pre-populated with a single empty untitled tab.
 func NewManager(defaultEOL string) *Manager {
-	m := &Manager{DefaultEOL: defaultEOL}
+	m := &Manager{
+		ActiveIndex: -1,
+		DefaultEOL:  defaultEOL,
+	}
 	m.NewUntitled("")
 	return m
 }
 
-// Active returns the currently selected tab, creating an empty untitled tab if
-// none exist.
+// Active returns the currently selected tab, or nil when no tabs are open.
 func (m *Manager) Active() *Tab {
 	if len(m.Tabs) == 0 {
-		return m.NewUntitled("")
+		m.ActiveIndex = -1
+		return nil
 	}
 	m.ActiveIndex = max(0, min(m.ActiveIndex, len(m.Tabs)-1))
 	return m.Tabs[m.ActiveIndex]
 }
 
-// NewUntitled appends and activates a new untitled tab seeded with initialContent.
+// NewUntitled appends and activates a new untitled tab using the lowest unused
+// 1-based untitled number so closing tabs never causes indices to climb forever.
 func (m *Manager) NewUntitled(initialContent string) *Tab {
 	m.nextID++
-	m.nextUntitled++
-	tab := NewTab(m.nextID, "", m.nextUntitled, initialContent, m.DefaultEOL)
+	untitledNum := m.lowestUnusedUntitledIndex()
+	tab := NewTab(m.nextID, "", untitledNum, initialContent, m.DefaultEOL)
 	if initialContent != "" {
 		tab.richDirty = true
 	}
@@ -45,12 +49,27 @@ func (m *Manager) NewUntitled(initialContent string) *Tab {
 	return tab
 }
 
+func (m *Manager) lowestUnusedUntitledIndex() int {
+	used := make(map[int]bool, len(m.Tabs))
+	for _, tab := range m.Tabs {
+		if tab.FilePath == "" && tab.UntitledIndex > 0 {
+			used[tab.UntitledIndex] = true
+		}
+	}
+	for n := 1; ; n++ {
+		if !used[n] {
+			return n
+		}
+	}
+}
+
 // OpenFile loads path into a tab, or activates an existing tab already pointing
 // to path. If the only open tab is an untouched empty untitled tab, OpenFile
 // replaces it instead of leaving a blank tab behind.
 func (m *Manager) OpenFile(path string) (*Tab, error) {
 	cleaned := filepath.Clean(strings.TrimSpace(path))
-	if idx := m.FindByPath(cleaned); idx >= 0 {
+	idx := m.FindByPath(cleaned)
+	if idx >= 0 {
 		m.ActiveIndex = idx
 		return m.Tabs[idx], nil
 	}
@@ -86,15 +105,15 @@ func (m *Manager) FindByPath(path string) int {
 	return -1
 }
 
-// CloseAt removes the tab at idx without prompting. When the last tab closes, a
-// fresh untitled tab is opened so the window always has an active surface.
+// CloseAt removes the tab at idx without prompting. Closing the last remaining
+// tab leaves Tabs empty (ActiveIndex = -1) instead of spawning a new untitled tab.
 func (m *Manager) CloseAt(idx int) {
 	if idx < 0 || idx >= len(m.Tabs) {
 		return
 	}
 	m.Tabs = append(m.Tabs[:idx], m.Tabs[idx+1:]...)
 	if len(m.Tabs) == 0 {
-		m.NewUntitled("")
+		m.ActiveIndex = -1
 		return
 	}
 	if m.ActiveIndex >= len(m.Tabs) {
@@ -123,10 +142,15 @@ func (m *Manager) CloseOthers(keepIdx int) {
 			return
 		}
 	}
+	if len(m.Tabs) == 0 {
+		m.ActiveIndex = -1
+		return
+	}
 	m.ActiveIndex = 0
 }
 
-// CloseSaved closes all tabs that have no unsaved modifications.
+// CloseSaved closes all tabs that have no unsaved modifications. When every tab
+// was saved, Tabs becomes empty.
 func (m *Manager) CloseSaved() {
 	var active *Tab
 	if m.ActiveIndex >= 0 && m.ActiveIndex < len(m.Tabs) {
@@ -140,7 +164,7 @@ func (m *Manager) CloseSaved() {
 	}
 	m.Tabs = next
 	if len(m.Tabs) == 0 {
-		m.NewUntitled("")
+		m.ActiveIndex = -1
 		return
 	}
 	for i, tab := range m.Tabs {
@@ -190,14 +214,17 @@ func ToggleTaskLine(tab *Tab, lineNum int, checked bool) {
 	line := lines[idx]
 	var updated string
 	if checked {
-		if pos := strings.Index(line, "[ ]"); pos >= 0 {
+		pos := strings.Index(line, "[ ]")
+		if pos >= 0 {
 			updated = line[:pos] + "[x]" + line[pos+3:]
 		}
 	} else {
-		if pos := strings.Index(line, "[x]"); pos >= 0 {
-			updated = line[:pos] + "[ ]" + line[pos+3:]
-		} else if pos := strings.Index(line, "[X]"); pos >= 0 {
-			updated = line[:pos] + "[ ]" + line[pos+3:]
+		posLower := strings.Index(line, "[x]")
+		posUpper := strings.Index(line, "[X]")
+		if posLower >= 0 {
+			updated = line[:posLower] + "[ ]" + line[posLower+3:]
+		} else if posUpper >= 0 {
+			updated = line[:posUpper] + "[ ]" + line[posUpper+3:]
 		}
 	}
 	if updated == "" || updated == line {

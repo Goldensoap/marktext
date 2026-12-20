@@ -25,7 +25,10 @@ func (a *App) SelectTab(idx int) {
 		return
 	}
 	a.Docs.ActiveIndex = idx
-	a.Docs.Active().PrepareForMode(a.Prefs.EditorMode)
+	tab := a.Docs.Active()
+	if tab != nil {
+		tab.PrepareForMode(a.Prefs.EditorMode)
+	}
 	a.RefreshWindowChrome()
 }
 
@@ -139,6 +142,9 @@ func (a *App) PromptOpenFolder() {
 // Save As dialog when the tab is untitled.
 func (a *App) ActionSaveActive() {
 	tab := a.Docs.Active()
+	if tab == nil {
+		return
+	}
 	if tab.FilePath == "" {
 		a.PromptSaveAs()
 		return
@@ -179,6 +185,9 @@ func (a *App) PromptSaveAs() {
 	}
 	win := a.Win
 	tab := a.Docs.Active()
+	if tab == nil {
+		return
+	}
 	defaultName := tab.Title()
 	if filepath.Ext(defaultName) == "" {
 		defaultName += ".md"
@@ -214,6 +223,9 @@ func (a *App) PromptSaveAs() {
 // ExportActiveHTMLTo writes a standalone HTML export of the active tab to dest.
 func (a *App) ExportActiveHTMLTo(dest string) error {
 	tab := a.Docs.Active()
+	if tab == nil {
+		return os.ErrInvalid
+	}
 	pal := theme.Get(a.Prefs.Theme)
 	docTitle := strings.TrimSuffix(tab.Title(), filepath.Ext(tab.Title()))
 	htmlOut := mdutil.ExportHTML(docTitle, tab.Markdown(), pal.IsDark)
@@ -233,6 +245,9 @@ func (a *App) PromptExportHTML() {
 	}
 	win := a.Win
 	tab := a.Docs.Active()
+	if tab == nil {
+		return
+	}
 	base := strings.TrimSuffix(tab.Title(), filepath.Ext(tab.Title())) + ".html"
 	if tab.FilePath != "" {
 		base = filepath.Join(filepath.Dir(tab.FilePath), base)
@@ -314,7 +329,9 @@ func (a *App) ActionSetMode(mode string) {
 		return
 	}
 	tab := a.Docs.Active()
-	tab.PrepareForMode(mode)
+	if tab != nil {
+		tab.PrepareForMode(mode)
+	}
 	a.Prefs.EditorMode = mode
 	a.SavePreferences()
 	a.RefreshWindowChrome()
@@ -435,6 +452,9 @@ func (a *App) ActionSetLanguage(code string) {
 // line matches directly.
 func (a *App) ActionOpenFind() {
 	tab := a.Docs.Active()
+	if tab == nil {
+		return
+	}
 	if a.Prefs.EditorMode == config.ModeLive || a.Prefs.EditorMode == config.ModeRead {
 		a.ActionSetMode(config.ModeSplit)
 	}
@@ -444,6 +464,9 @@ func (a *App) ActionOpenFind() {
 // ActionJumpToHeading scrolls the active editor to the selected TOC heading.
 func (a *App) ActionJumpToHeading(h mdutil.Heading, headingOrdinal int) {
 	tab := a.Docs.Active()
+	if tab == nil {
+		return
+	}
 	switch a.Prefs.EditorMode {
 	case config.ModeLive:
 		seen := 0
@@ -493,11 +516,18 @@ func (a *App) ActionOpenMarkdownGuide() {
 // Formatting actions dispatch to ui/richtext in WYSIWYG mode and to
 // selection-preserving Markdown source transforms in Split/Source modes.
 
-func (a *App) ActionFormatBold() {
+func (a *App) editableActiveTab() *document.Tab {
 	if a.Prefs.EditorMode == config.ModeRead {
+		return nil
+	}
+	return a.Docs.Active()
+}
+
+func (a *App) ActionFormatBold() {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleBold()
 		tab.MarkRichEdited()
@@ -510,10 +540,10 @@ func (a *App) ActionFormatBold() {
 }
 
 func (a *App) ActionFormatItalic() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleItalic()
 		tab.MarkRichEdited()
@@ -526,10 +556,10 @@ func (a *App) ActionFormatItalic() {
 }
 
 func (a *App) ActionFormatStrike() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleStrikethrough()
 		tab.MarkRichEdited()
@@ -542,10 +572,10 @@ func (a *App) ActionFormatStrike() {
 }
 
 func (a *App) ActionFormatHighlight() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleUnderline()
 		tab.MarkRichEdited()
@@ -558,10 +588,10 @@ func (a *App) ActionFormatHighlight() {
 }
 
 func (a *App) ActionFormatInlineCode() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleCode()
 		tab.MarkRichEdited()
@@ -574,10 +604,10 @@ func (a *App) ActionFormatInlineCode() {
 }
 
 func (a *App) ActionFormatCodeFence() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleCodeBlock()
 		tab.MarkRichEdited()
@@ -590,10 +620,10 @@ func (a *App) ActionFormatCodeFence() {
 }
 
 func (a *App) ActionFormatQuote() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleQuote()
 		tab.MarkRichEdited()
@@ -606,10 +636,10 @@ func (a *App) ActionFormatQuote() {
 }
 
 func (a *App) ActionFormatBulletList() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleList(richtext.Bullets)
 		tab.MarkRichEdited()
@@ -623,10 +653,10 @@ func (a *App) ActionFormatBulletList() {
 }
 
 func (a *App) ActionFormatOrderedList() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleList(richtext.Numbers)
 		tab.MarkRichEdited()
@@ -637,10 +667,10 @@ func (a *App) ActionFormatOrderedList() {
 }
 
 func (a *App) ActionFormatTaskList() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.ToggleList(richtext.Tasks)
 		tab.MarkRichEdited()
@@ -654,10 +684,10 @@ func (a *App) ActionFormatTaskList() {
 }
 
 func (a *App) ActionFormatHeading(level int) {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		cur := tab.Rich.Formatting().Paragraph.Heading
 		if cur == level && level > 0 {
@@ -675,10 +705,10 @@ func (a *App) ActionFormatHeading(level int) {
 }
 
 func (a *App) ActionShiftHeading(delta int) {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		cur := tab.Rich.Formatting().Paragraph.Heading
 		next := cur + delta
@@ -698,11 +728,11 @@ func (a *App) ActionShiftHeading(delta int) {
 }
 
 func (a *App) ActionInsertTable(rows, cols int) {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
 	snippet := mdutil.BuildTable(rows, cols)
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.Insert(richtext.ParseMarkdown(snippet))
 		tab.MarkRichEdited()
@@ -722,10 +752,10 @@ func (a *App) ActionInsertTable(rows, cols int) {
 }
 
 func (a *App) ActionInsertLink(label, url string) {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	cleanURL := strings.TrimSpace(url)
 	if cleanURL == "" {
 		return
@@ -752,10 +782,10 @@ func (a *App) ActionInsertLink(label, url string) {
 }
 
 func (a *App) ActionInsertHorizontalRule() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.InsertText("\n---\n")
 		tab.MarkRichEdited()
@@ -771,10 +801,10 @@ func (a *App) ActionInsertHorizontalRule() {
 }
 
 func (a *App) ActionInsertFrontMatter() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	tab.SyncToSource()
 	src := tab.Source.Buffer.String()
 	if strings.HasPrefix(strings.TrimSpace(src), "---") {
@@ -790,10 +820,10 @@ func (a *App) ActionInsertFrontMatter() {
 }
 
 func (a *App) ActionClearFormat() {
-	if a.Prefs.EditorMode == config.ModeRead {
+	tab := a.editableActiveTab()
+	if tab == nil {
 		return
 	}
-	tab := a.Docs.Active()
 	if a.Prefs.EditorMode == config.ModeLive {
 		tab.Rich.Format(func(attr *richtext.Attributes) {
 			*attr = richtext.Attributes{}

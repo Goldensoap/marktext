@@ -105,8 +105,10 @@ func (a *App) renderTabBar(c *ui.Context, pal theme.Palette) {
 func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 	tr := i18n.T()
 	tab := a.Docs.Active()
+	hasTab := tab != nil
 	isRead := a.Prefs.EditorMode == config.ModeRead
-	isLive := a.Prefs.EditorMode == config.ModeLive
+	editDisabled := !hasTab || isRead
+	isLive := hasTab && a.Prefs.EditorMode == config.ModeLive
 
 	var fmtState richtext.Formatting
 	if isLive {
@@ -118,7 +120,7 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 	}
 
 	toolBtn := func(label, tip string, active bool, fn func()) {
-		btn := ui.Button(c, label).KeepFocus().Padding(3, 8).Tooltip(tip).Disabled(isRead)
+		btn := ui.Button(c, label).KeepFocus().Padding(3, 8).Tooltip(tip).Disabled(editDisabled)
 		if active {
 			btn.Background(toUIColor(pal.AccentSoft))
 		}
@@ -139,7 +141,7 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 			if openBtn.Clicked() {
 				a.PromptOpenFile()
 			}
-			saveBtn := ui.Button(c, tr.Toolbar.Save).Padding(3, 8).Tooltip(tr.Menu.Save)
+			saveBtn := ui.Button(c, tr.Toolbar.Save).Padding(3, 8).Disabled(!hasTab).Tooltip(tr.Menu.Save)
 			if saveBtn.Clicked() {
 				a.ActionSaveActive()
 			}
@@ -162,7 +164,7 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 			selectedHeading = headingOptions[fmtState.Paragraph.Heading]
 		}
 		sel := ui.Select(c, &selectedHeading, headingOptions).KeepFocus().Width(125).
-			Disabled(isRead).Label(tr.Toolbar.Heading)
+			Disabled(editDisabled).Label(tr.Toolbar.Heading)
 		if sel.Changed() {
 			for lvl, opt := range headingOptions {
 				if opt == selectedHeading {
@@ -182,12 +184,12 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 		toolBtn("1. "+tr.Toolbar.OrderedList, tr.Menu.OrderedList, isLive && fmtState.Paragraph.List == richtext.Numbers, a.ActionFormatOrderedList)
 		toolBtn("☑ "+tr.Toolbar.TaskList, tr.Menu.TaskList, isLive && fmtState.Paragraph.List == richtext.Tasks, a.ActionFormatTaskList)
 
-		tableBtn := ui.Button(c, tr.Toolbar.Table).KeepFocus().Padding(3, 8).Disabled(isRead).Tooltip(tr.Menu.Table)
+		tableBtn := ui.Button(c, tr.Toolbar.Table).KeepFocus().Padding(3, 8).Disabled(editDisabled).Tooltip(tr.Menu.Table)
 		if tableBtn.Clicked() {
 			a.TableOpen = true
 		}
 
-		linkBtn := ui.Button(c, tr.Toolbar.Link).KeepFocus().Padding(3, 8).Disabled(isRead).Tooltip(tr.Menu.Hyperlink)
+		linkBtn := ui.Button(c, tr.Toolbar.Link).KeepFocus().Padding(3, 8).Disabled(editDisabled).Tooltip(tr.Menu.Hyperlink)
 		if linkBtn.Clicked() {
 			a.openLinkDialog(tab)
 		}
@@ -196,7 +198,7 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 
 		divider()
 
-		findBtn := ui.Button(c, tr.Toolbar.Find).Padding(3, 8).Tooltip(tr.Menu.Find)
+		findBtn := ui.Button(c, tr.Toolbar.Find).Padding(3, 8).Disabled(!hasTab).Tooltip(tr.Menu.Find)
 		if findBtn.Clicked() {
 			a.ActionOpenFind()
 		}
@@ -224,6 +226,10 @@ func (a *App) renderToolbar(c *ui.Context, pal theme.Palette) {
 func (a *App) renderEditorSurface(c *ui.Context, pal theme.Palette) {
 	tr := i18n.T()
 	tab := a.Docs.Active()
+	if tab == nil {
+		a.renderEmptyTabState(c, pal)
+		return
+	}
 
 	switch a.Prefs.EditorMode {
 	case config.ModeSplit:
@@ -307,9 +313,83 @@ func (a *App) renderEditorSurface(c *ui.Context, pal theme.Palette) {
 	}
 }
 
+func (a *App) renderEmptyTabState(c *ui.Context, pal theme.Palette) {
+	tr := i18n.T()
+	ui.Column(c).Grow(1).MinHeight(0).AlignSelf(ui.Stretch).
+		Center().Padding(32).Gap(16).Background(toUIColor(pal.EditorBg)).Children(func() {
+		ui.Text(c, tr.Tabs.NoTabsOpen).FontSize(20).Bold().TextColor(toUIColor(pal.Heading))
+		ui.Text(c, tr.Editor.EmptyStateHint).FontSize(13).TextColor(toUIColor(pal.EditorMuted))
+
+		ui.Row(c).Gap(10).Wrap().Justify(ui.Center).Children(func() {
+			createBtn := ui.PrimaryButton(c, tr.Menu.NewTab).Padding(6, 16)
+			if createBtn.Clicked() {
+				a.ActionNewTab()
+			}
+			if a.Win != nil {
+				openFileBtn := ui.Button(c, tr.Menu.OpenFile).Padding(6, 14)
+				if openFileBtn.Clicked() {
+					a.PromptOpenFile()
+				}
+				openDirBtn := ui.Button(c, tr.Menu.OpenFolder).Padding(6, 14)
+				if openDirBtn.Clicked() {
+					a.PromptOpenFolder()
+				}
+			}
+			guideBtn := ui.Button(c, tr.Menu.MarkdownReference).Padding(6, 14)
+			if guideBtn.Clicked() {
+				a.ActionOpenMarkdownGuide()
+			}
+		})
+
+		if len(a.Prefs.RecentFiles) > 0 {
+			ui.Column(c).Width(420).MaxWidth(460).Padding(14, 16).Radius(8).Gap(6).
+				Background(toUIColor(pal.SidebarBg)).Border(1, toUIColor(pal.Border)).Children(func() {
+				ui.Text(c, tr.Menu.OpenRecent).FontSize(12).Bold().TextColor(toUIColor(pal.EditorMuted))
+				limit := min(5, len(a.Prefs.RecentFiles))
+				var openRecent string
+				for i := range limit {
+					recentPath := a.Prefs.RecentFiles[i]
+					row := ui.Row(c.Key(recentPath)).Padding(4, 8).Radius(4).AlignSelf(ui.Stretch)
+					if row.Clicked() {
+						openRecent = recentPath
+					}
+					row.Children(func() {
+						ui.Text(c, recentPath).FontSize(12).TextColor(toUIColor(pal.Link))
+					})
+				}
+				if openRecent != "" {
+					_, _ = a.OpenFilePath(openRecent)
+				}
+			})
+		}
+	})
+}
+
 func (a *App) renderStatusBar(c *ui.Context, pal theme.Palette) {
 	tr := i18n.T()
 	tab := a.Docs.Active()
+
+	langLabel := "简体中文"
+	if i18n.CurrentLocale() == i18n.LocaleEn {
+		langLabel = "English"
+	}
+
+	if tab == nil {
+		ui.Row(c).AlignSelf(ui.Stretch).Background(toUIColor(pal.StatusBarBg)).
+			BorderWidth(1, 0, 0, 0).BorderColor(toUIColor(pal.Border)).
+			Padding(4, 12).Gap(14).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, tr.Tabs.NoTabsOpen).FontSize(12).TextColor(toUIColor(pal.EditorMuted))
+			ui.Box(c).Grow(1)
+			themeBtn := ui.Button(c, pal.DisplayName()).Padding(1, 7).Tooltip(tr.Menu.Theme)
+			if themeBtn.Clicked() {
+				a.ActionCycleTheme()
+			}
+			ui.Text(c, tr.Status.UTF8).FontSize(12).TextColor(toUIColor(pal.EditorMuted))
+			ui.Text(c, langLabel).FontSize(12).Bold().TextColor(toUIColor(pal.Accent))
+		})
+		return
+	}
+
 	mdText := tab.Markdown()
 	stats := mdutil.ComputeStats(mdText)
 
@@ -321,11 +401,6 @@ func (a *App) renderStatusBar(c *ui.Context, pal theme.Palette) {
 		saveLabel = tr.Status.Modified
 	} else if a.Prefs.AutoSave {
 		saveLabel = tr.Status.AutoSaveOn
-	}
-
-	langLabel := "简体中文"
-	if i18n.CurrentLocale() == i18n.LocaleEn {
-		langLabel = "English"
 	}
 
 	ui.Row(c).AlignSelf(ui.Stretch).Background(toUIColor(pal.StatusBarBg)).
@@ -383,6 +458,9 @@ func (a *App) configureMarkdownPreview(tab *document.Tab, pal theme.Palette) {
 }
 
 func (a *App) openLinkDialog(tab *document.Tab) {
+	if tab == nil {
+		return
+	}
 	a.LinkLabel = ""
 	a.LinkURL = "https://"
 	if a.Prefs.EditorMode == config.ModeLive {

@@ -156,6 +156,7 @@ type Catalog struct {
 
 	Tabs struct {
 		Untitled     string
+		NoTabsOpen   string
 		Close        string
 		CloseOthers  string
 		CloseSaved   string
@@ -423,6 +424,7 @@ var zhCNCatalog = func() Catalog {
 	c.Sidebar.Cancel = "取消"
 
 	c.Tabs.Untitled = "未命名"
+	c.Tabs.NoTabsOpen = "当前没有打开的标签页"
 	c.Tabs.Close = "关闭"
 	c.Tabs.CloseOthers = "关闭其他"
 	c.Tabs.CloseSaved = "关闭已保存"
@@ -679,6 +681,7 @@ var enCatalog = func() Catalog {
 	c.Sidebar.Cancel = "Cancel"
 
 	c.Tabs.Untitled = "Untitled"
+	c.Tabs.NoTabsOpen = "You have no tabs open"
 	c.Tabs.Close = "Close"
 	c.Tabs.CloseOthers = "Close Others"
 	c.Tabs.CloseSaved = "Close Saved"

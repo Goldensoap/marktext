@@ -72,33 +72,37 @@ func (a *App) renderFilesPanel(c *ui.Context, pal theme.Palette) {
 		ui.Column(c).Gap(10).AlignSelf(ui.Stretch).Children(func() {
 			// Opened tabs list.
 			ui.Text(c, tr.Sidebar.OpenedFiles).FontSize(12).Bold().TextColor(toUIColor(pal.EditorMuted))
-			ui.Column(c).Gap(2).AlignSelf(ui.Stretch).Children(func() {
-				var closeReq = -1
-				for i, tab := range a.Docs.Tabs {
-					idx := i
-					label := tab.Title()
-					if tab.Modified() {
-						label = "● " + label
-					}
-					row := ui.Row(c.Key(tab.ID)).Padding(4, 8).Radius(5).Gap(6).AlignItems(ui.Center).AlignSelf(ui.Stretch)
-					if idx == a.Docs.ActiveIndex {
-						row.Background(toUIColor(pal.SidebarActive))
-					}
-					if row.Clicked() {
-						a.SelectTab(idx)
-					}
-					row.Children(func() {
-						ui.Text(c, label).Grow(1).FontSize(13)
-						closeBtn := ui.Button(c, "×").Padding(1, 5).Label(tr.Tabs.Close + " " + tab.Title())
-						if closeBtn.Clicked() {
-							closeReq = idx
+			if len(a.Docs.Tabs) == 0 {
+				ui.Text(c, tr.Tabs.NoTabsOpen).FontSize(12).TextColor(toUIColor(pal.EditorMuted)).Padding(4, 4)
+			} else {
+				ui.Column(c).Gap(2).AlignSelf(ui.Stretch).Children(func() {
+					var closeReq = -1
+					for i, tab := range a.Docs.Tabs {
+						idx := i
+						label := tab.Title()
+						if tab.Modified() {
+							label = "● " + label
 						}
-					})
-				}
-				if closeReq >= 0 {
-					a.RequestCloseTab(closeReq)
-				}
-			})
+						row := ui.Row(c.Key(tab.ID)).Padding(4, 8).Radius(5).Gap(6).AlignItems(ui.Center).AlignSelf(ui.Stretch)
+						if idx == a.Docs.ActiveIndex {
+							row.Background(toUIColor(pal.SidebarActive))
+						}
+						if row.Clicked() {
+							a.SelectTab(idx)
+						}
+						row.Children(func() {
+							ui.Text(c, label).Grow(1).FontSize(13)
+							closeBtn := ui.Button(c, "×").Padding(1, 5).Label(tr.Tabs.Close + " " + tab.Title())
+							if closeBtn.Clicked() {
+								closeReq = idx
+							}
+						})
+					}
+					if closeReq >= 0 {
+						a.RequestCloseTab(closeReq)
+					}
+				})
+			}
 
 			ui.Box(c).Height(1).AlignSelf(ui.Stretch).Background(toUIColor(pal.Border))
 
@@ -137,7 +141,7 @@ func (a *App) renderFilesPanel(c *ui.Context, pal theme.Palette) {
 						return
 					}
 
-					selected := activeTab.FilePath != "" && sameCleanPath(activeTab.FilePath, n.Path)
+					selected := activeTab != nil && activeTab.FilePath != "" && sameCleanPath(activeTab.FilePath, n.Path)
 					leaf := ui.TreeItem(c.Key(n.Path), n.Name, nil, nil).Selected(selected)
 					if leaf.Clicked() {
 						openPath = n.Path
@@ -170,6 +174,12 @@ func (a *App) renderFilesPanel(c *ui.Context, pal theme.Palette) {
 func (a *App) renderOutlinePanel(c *ui.Context, pal theme.Palette) {
 	tr := i18n.T()
 	activeTab := a.Docs.Active()
+	if activeTab == nil {
+		ui.Column(c).Padding(16, 8).Children(func() {
+			ui.Text(c, tr.Tabs.NoTabsOpen).FontSize(13).TextColor(toUIColor(pal.EditorMuted))
+		})
+		return
+	}
 	headings := mdutil.ExtractOutline(activeTab.Markdown())
 
 	if len(headings) == 0 {

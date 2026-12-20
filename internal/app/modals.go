@@ -25,6 +25,7 @@ func (a *App) renderModals(c *ui.Context, pal theme.Palette) {
 
 func (a *App) renderCommandPalette(c *ui.Context) {
 	tr := i18n.T()
+	hasTab := a.Docs.Active() != nil
 	a.Palette.Label = tr.Menu.CommandPalette
 	a.Palette.Placeholder = tr.Editor.CommandPrompt
 	a.Palette.EmptyText = tr.Editor.NoMatchingCommand
@@ -33,8 +34,8 @@ func (a *App) renderCommandPalette(c *ui.Context) {
 		{ID: "new-tab", Title: tr.Menu.NewTab, Keywords: "new tab 新建 标签 文档", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyN}},
 		{ID: "open-file", Title: tr.Menu.OpenFile, Keywords: "open file 打开 文件", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyO}},
 		{ID: "open-folder", Title: tr.Menu.OpenFolder, Keywords: "open folder 打开 文件夹 目录", Shortcut: command.Shortcut{Mods: ui.Cmd | ui.Shift, Key: ui.KeyO}},
-		{ID: "save", Title: tr.Menu.Save, Keywords: "save 保存", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyS}},
-		{ID: "export-html", Title: tr.Menu.ExportHTML, Keywords: "export html 导出", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyE}},
+		{ID: "save", Title: tr.Menu.Save, Keywords: "save 保存", Disabled: !hasTab, Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyS}},
+		{ID: "export-html", Title: tr.Menu.ExportHTML, Keywords: "export html 导出", Disabled: !hasTab, Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyE}},
 		{ID: "mode-live", Title: tr.Menu.LiveMode, Keywords: "live wysiwyg 实时预览 所见即所得"},
 		{ID: "mode-split", Title: tr.Menu.SplitMode, Keywords: "split preview 分屏 预览"},
 		{ID: "mode-source", Title: tr.Menu.SourceMode, Keywords: "source code 源码", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeySlash}},

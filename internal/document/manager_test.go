@@ -82,3 +82,38 @@ func TestWYSIWYGAndSourceSynchronization(t *testing.T) {
 		t.Fatalf("expected WYSIWYG synced from source buffer, got %q", tab.Rich.Text().PlainText())
 	}
 }
+
+func TestCloseLastTabLeavesEmptyAndReusesUntitledIndex(t *testing.T) {
+	i18n.SetLocale(i18n.LocaleZhCN)
+	mgr := NewManager(config.EOLLF)
+
+	if len(mgr.Tabs) != 1 || mgr.Active().Title() != "未命名-1" {
+		t.Fatalf("expected initial tab 未命名-1")
+	}
+
+	// Closing the last tab leaves zero open tabs instead of spawning 未命名-2.
+	mgr.CloseAt(0)
+	if len(mgr.Tabs) != 0 || mgr.ActiveIndex != -1 || mgr.Active() != nil {
+		t.Fatalf("expected empty tab list after closing last tab, got len=%d activeIdx=%d",
+			len(mgr.Tabs), mgr.ActiveIndex)
+	}
+
+	// Creating a new tab afterwards reuses 未命名-1 rather than escalating numbers.
+	reopened := mgr.NewUntitled("")
+	if reopened.Title() != "未命名-1" {
+		t.Fatalf("expected reused title '未命名-1', got %q", reopened.Title())
+	}
+
+	second := mgr.NewUntitled("")
+	third := mgr.NewUntitled("")
+	if second.Title() != "未命名-2" || third.Title() != "未命名-3" {
+		t.Fatalf("unexpected sequential titles: %q, %q", second.Title(), third.Title())
+	}
+
+	// Closing middle tab 未命名-2 frees index 2 for the next untitled tab.
+	mgr.CloseAt(1)
+	reusedMid := mgr.NewUntitled("")
+	if reusedMid.Title() != "未命名-2" {
+		t.Fatalf("expected lowest unused index '未命名-2', got %q", reusedMid.Title())
+	}
+}
