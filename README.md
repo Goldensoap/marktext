@@ -1,209 +1,63 @@
 <p align="center"><img src="docs/assets/logo-small.png" alt="MarkText" width="100" height="100"></p>
 
-<h1 align="center">MarkText</h1>
+<h1 align="center">MarkText（MyGo 原生版）</h1>
 
 <div align="center">
-  <a href="https://twitter.com/intent/tweet?via=marktextme&url=https://github.com/marktext/marktext/&text=What%20do%20you%20want%20to%20say%20to%20app?&hashtags=happyMarkText">
-    <img src="https://img.shields.io/twitter/url/https/github.com/marktext/marktext.svg?style=for-the-badge" alt="twitter">
-  </a>
-</div>
-<div align="center">
-  <strong>:high_brightness: Next generation markdown editor :crescent_moon:</strong><br>
-  A simple and elegant open-source markdown editor that focused on speed and usability.<br>
-  <sub>Available for Linux, macOS and Windows.</sub>
+  <strong>轻量、极速、纯 Go GPU 原生渲染的开源 Markdown 编辑器</strong><br>
+  彻底移除 Electron 与浏览器内核依赖，基于 <a href="https://github.com/egoist/mygo">MyGo (`mygo/ui`)</a> 构建，开箱默认<strong>简体中文</strong>。<br>
+  <sub>支持 Windows、macOS 和 Linux（纯 Go，零 CGO）。</sub>
 </div>
 
-<br>
+---
 
-<div align="center">
-  <!-- License -->
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/marktext/marktext.svg" alt="LICENSE">
-  </a>
-  <!-- Downloads total -->
-  <a href="https://github.com/marktext/marktext/releases">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/total.svg" alt="total download">
-  </a>
-  <!-- Downloads latest release -->
-  <a href="https://github.com/marktext/marktext/releases/latest">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/latest/total.svg" alt="latest download">
-  </a>
-  <!-- sponsors -->
-  <a href="https://opencollective.com/marktext">
-    <img src="https://opencollective.com/marktext/tiers/silver-sponsors/badge.svg?label=SilverSponsors&color=brightgreen" alt="sponsors">
-  </a>
-</div>
+## 核心特性
 
-<div align="center">
-  <h3>
-    <a href="https://marktext.me">
-      Website
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#features">
-      Features
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#download-and-installation">
-      Downloads
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#development">
-      Development
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#contribution">
-      Contribution
-    </a>
-  </h3>
-</div>
+- **零 Electron · 纯 Go GPU 原生界面**：完全基于 `github.com/egoist/mygo/ui` 原生组件在系统 GPU（Windows Direct3D 11 / macOS Metal / Linux OpenGL）上直接绘制，无 Chromium、无 WebView、瞬时启动、极低内存占用。
+- **默认简体中文**：菜单栏、快捷工具栏、侧边栏、偏好设置、命令面板、状态栏与默认配置开箱即为简体中文（`zh-CN`），同时支持在偏好设置中一键实时切换中/英文界面。
+- **四种无缝编辑与阅读模式**：
+  - **实时预览（所见即所得）**：基于 `ui/richtext` 原生富文本引擎，支持 Markdown 实时输入语法（标题、列表、任务清单、引用、代码块、表格、行内样式）与中文输入法（IME）光标跟随。
+  - **分屏预览模式**：左侧 `ui/editor` 源码高亮编辑（支持中文标点避头尾自动换行、行号、内置查找替换），右侧 `ui/markdown` 实时渲染预览（支持任务列表点击勾选联动）。
+  - **源码模式**：专注纯文本 Markdown 高亮编辑，保持未修改文件的原始排版与换行符（`LF` / `CRLF`）。
+  - **阅读模式**：只读沉浸式渲染视图，支持专注模式居中版心与打字机留白。
+- **工作区与多标签管理**：多标签页编辑、未保存状态提示与关闭保护、自动保存、项目文件夹树、实时文档标题大纲（H1–H6 点击跳转）、跨文件全文搜索、命令面板（`Ctrl+Shift+P` / `F1`）。
+- **经典 MarkText 主题与 HTML 导出**：内置 **Cadmium 浅色**、**Graphite 浅色**、**Ulysses 浅色**、**Cadmium 深色**、**One Dark**、**Tokyo Night** 六款经典配色，支持一键导出独立排版的 HTML 文件。
 
-<div align="center">
-  <sub>Translations:</sub>
-  <a href="docs/i18n/README-zh_cn.md#readme">
-    <span>:cn:</span>
-  </a>
-  <a href="docs/i18n/README-zh_tw.md#readme">
-    <span>:taiwan:</span>
-  </a>
-  <a href="docs/i18n/README-jp.md#readme">
-    <span>:jp:</span>
-  </a>
-  <a href="docs/i18n/README-fr.md#readme">
-    <span>:fr:</span>
-  </a>
-  <a href="docs/i18n/README-tr.md#readme">
-    <span>:tr:</span>
-  </a>
-  <a href="docs/i18n/README-es.md#readme">
-    <span>:es:</span>
-  </a>
-  <a href="docs/i18n/README-pt.md#readme">
-    <span>:portugal:</span>
-  </a>
-  <a href="docs/i18n/README-kr.md#readme">
-    <span>:kr:</span>
-  </a>
-  <a href="docs/i18n/README-bn.md#readme">
-    <span>:bangladesh:</span>
-  </a>
-</div>
+## 环境要求
 
-<div align="center">
-  <sub>This Markdown editor that could. Built with ❤︎ by
-    <a href="https://github.com/Jocs">Jocs</a> and
-    <a href="https://github.com/marktext/marktext/graphs/contributors">
-      contributors
-    </a>
-    .
-  </sub>
-</div>
+- **Go 1.27+**（无需 Node.js、无需 Bun、无需 CGO 编译器）
 
-<br />
-
-<h2 align="center">Sponsors</h2>
-
-MarkText is an open-source Markdown editor powered by the support of its community. If MarkText improves your workflow, please consider [sponsoring the project](https://github.com/sponsors/marktext). Thank you to all the sponsors ❤️
-
-**Special Sponsor**
-
-<table>
-<tr>
-<td width="182"><a href="https://serpapi.com/?utm_source=marktext"><img src="docs/assets/sponsors/serpapi.png" width="150"></a></td>
-<td align="left"><a href="https://serpapi.com/?utm_source=marktext">Scrape Google and other search engines from our fast, easy, and complete API.</a></td>
-</tr>
-</table>
-
-<!-- current-sponsors:start -->
-
-**Current Public Sponsors (3)**
-
-[![Current public sponsors](docs/assets/sponsors/current.svg)](https://github.com/sponsors/marktext)
-
-Only active, public GitHub sponsors are listed here. Thank you to our private sponsors as well.
-
-<!-- current-sponsors:end -->
-
-## Screenshot
-
-![](docs/assets/marktext.png?raw=true)
-
-## Features
-
-- Realtime preview (WYSIWYG) and a clean and simple interface to get a distraction-free writing experience.
-- Support [CommonMark Spec](https://spec.commonmark.org), [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) and selective support [Pandoc markdown](https://pandoc.org/MANUAL.html#pandocs-markdown).
-- Markdown extensions such as math expressions (KaTeX), front matter and emojis.
-- Support paragraphs and inline style shortcuts to improve your writing efficiency.
-- Output **HTML** and **PDF** files.
-- Various [themes](https://marktext.me/docs/themes): **Cadmium Light**, **Material Dark** etc.
-- Various editing modes: **Source Code mode**, **Typewriter mode**, **Focus mode**.
-- Paste images directly from clipboard.
-
-## Download and Installation
-
-![platform](https://img.shields.io/static/v1.svg?label=Platform&message=Linux%20x64%2Farm64%20|%20macOS%20x64%2Farm64%20|%20Windows%20x64%2Farm64&style=for-the-badge)
-
-|               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/mac-pass-sm.png)               |               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/windows-pass-sm.png)               |              ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/linux-pass-sm.png)              |
-| :-----------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: |
-| [![Download for macOS](https://img.shields.io/badge/macOS-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Windows](https://img.shields.io/badge/Windows-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Linux](https://img.shields.io/badge/Linux-Download-blue)](https://github.com/marktext/marktext/releases/latest) |
-
-Want to see new features of the latest version? Please refer to [CHANGELOG](https://marktext.me/docs/changelog).
-
-#### macOS
-
-Requires macOS 13 (Ventura) or later. Universal builds aren't published — pick the matching `arm64` or `x64` installer.
-
-You can either download the latest `marktext-mac-(arm64|x64)-%version%.dmg` from the [release page](https://github.com/marktext/marktext/releases/latest) or install MarkText using [**homebrew cask**](https://github.com/caskroom/homebrew-cask). To use Homebrew-Cask you just need to have [Homebrew](https://brew.sh/) installed.
+## 开发与构建
 
 ```bash
-brew install --cask mark-text
+# 检查开发环境
+go tool mygo doctor
+
+# 启动开发模式（支持热重载）
+go tool mygo dev
+
+# 或直接通过 Go 运行（可传入要打开的 Markdown 文件或工作区目录）
+go run .
+go run . ./README.md
+
+# 运行全部单元测试与无头原生 UI 测试
+go test -v ./...
+
+# 打包原生桌面端应用与安装包（输出至 dist/）
+go tool mygo build
 ```
 
-#### Windows
+## 目录结构
 
-Requires Windows 10 or 11. Both x64 and arm64 installers are published — pick the architecture that matches your machine.
+- `main.go`：程序入口、单实例锁、命令行路径解析与原生窗口初始化
+- `mygo.json`：MyGo 打包元数据、图标与 `.md` 文件关联配置
+- `internal/i18n`：多语言词典（默认 `zh-CN` 简体中文，内置 `en` 英文）
+- `internal/config`：用户偏好设置与最近文件持久化
+- `internal/theme`：MarkText 经典浅色与深色主题调色板
+- `internal/markdown`：中日韩感知字数统计、大纲提取、格式转换与独立 HTML 导出
+- `internal/document`：多标签页缓冲管理与所见即所得/源码双向无损同步
+- `internal/workspace`：文件夹目录树管理与工作区跨文件搜索
+- `internal/app`：基于 `mygo/ui` 的主窗口视图、侧边栏、工具栏、系统菜单与模态弹窗
 
-Simply download and install MarkText via the setup wizard (`marktext-win-(x64|arm64)-%version%-setup.exe`) and choose whether to install per-user or machine wide. Alternatively, install MarkText using a package manager such as [Chocolatey](https://chocolatey.org/) or [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/).
+## 许可证
 
-To use Chocolatey, you need to have [Chocolatey](https://chocolatey.org/install) installed:
-
-```bash
-choco install marktext
-```
-
-To use Winget, you need to have [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/#install-winget) installed:
-
-```bash
-winget install marktext
-```
-
-#### Linux
-
-Please follow the [Linux installation instructions](https://marktext.me/docs/installation).
-
-#### Other
-
-All binaries for Linux, macOS and Windows can be downloaded from the [release page](https://github.com/marktext/marktext/releases/latest). If a version is unavailable for your system, then please open an [issue](https://github.com/marktext/marktext/issues).
-
-## Development
-
-If you wish to build MarkText yourself, please check out our [build instructions](https://marktext.me/docs/dev/build).
-
-- [User documentation](https://marktext.me/docs/introduction)
-- [Developer documentation](https://marktext.me/docs/dev/overview)
-
-If you have any questions regarding MarkText, you are welcome to write an issue. When doing so please use the default format found when opening an issue. Of course, if you submit a PR directly, it will be greatly appreciated.
-
-## Contribution
-
-MarkText is in development, please make sure to read the [Contributing Guide](.github/CONTRIBUTING.md) before making a pull request. Want to add some features to MarkText? Refer to our [roadmap](https://github.com/marktext/marktext/projects) and open issues.
-
-## Contributors
-
-Thank you to all the people who have already contributed to MarkText[[contributors](https://github.com/marktext/marktext/graphs/contributors)].
-
-<a href="https://github.com/marktext/marktext/graphs/contributors"><img src="https://opencollective.com/marktext/contributors.svg?width=890" /></a>
-
-## License
-
-[**MIT**](LICENSE).
+[MIT License](LICENSE)

@@ -1,23 +1,26 @@
-node_modules
-packages/*/node_modules
-dist
-out
-packages/*/out
-packages/*/dist
+# Build outputs
+dist/
+build/
+marktext
+marktext.exe
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go test and coverage artifacts
+*.test
+*.out
+coverage.txt
+
+# OS and editor artifacts
 .DS_Store
-.eslintcache
+Thumbs.db
 *.log*
-.trae/
-.cursor/
-doc/
-# Ignore temp artifacts
 temp/
 logs/
-test-results/
-playwright-report/
-.playwright-mcp/
-*.min.json
-.claude/settings.local.json
+.trae/
+.cursor/
 .claude/
 .codex/
 .agents/

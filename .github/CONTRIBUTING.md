@@ -31,8 +31,8 @@ When submitting a PR, please keep the following in mind:
 - Submit PRs directly to the `develop` branch.
 - Reference the related Issue in the PR description.
 - Follow our [Commenting Guidelines](https://github.com/marktext/marktext/blob/develop/.github/COMMENTING-GUIDELINES.md).
-- Ensure all tests pass.
-- Run `pnpm run lint` to lint your PR.
+- Ensure all tests pass (`go test ./...`).
+- Run `go vet ./...` and `gofmt -w .` before submitting your PR.
 - All PRs must pass **CI** before they can be merged. If CI fails, please try to resolve the issue. If you need help, feel free to ask.
 
 If you are adding a new feature:

@@ -1,0 +1,17 @@
+{
+  "name": "MarkText",
+  "slug": "marktext",
+  "identifier": "com.github.marktext.marktext",
+  "version": "0.25.0",
+  "copyright": "Copyright © 2017-2026 MarkText Contributors",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "out": "dist",
+  "fileAssociations": [
+    {
+      "ext": ["md", "markdown", "mdown", "mkdn", "mkd"],
+      "name": "Markdown 文档",
+      "mimeType": "text/markdown"
+    }
+  ]
+}
