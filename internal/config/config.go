@@ -27,11 +27,17 @@ const (
 	EOLLF   = "lf"
 	EOLCRLF = "crlf"
 
+	// currentLayoutVersion tracks UI chrome default migrations so existing
+	// pre-redesign preferences.json files transition cleanly to MarkText's
+	// distraction-free layout without overriding later explicit user toggles.
+	currentLayoutVersion = 2
+
 	maxRecentEntries = 15
 )
 
 // Preferences holds all user-configurable settings persisted to disk.
 type Preferences struct {
+	LayoutVersion         int      `json:"layoutVersion"`
 	Language              string   `json:"language"`
 	Theme                 string   `json:"theme"`
 	EditorMode            string   `json:"editorMode"`
@@ -63,6 +69,7 @@ type Preferences struct {
 // Default returns out-of-the-box preferences with Simplified Chinese enabled.
 func Default() Preferences {
 	return Preferences{
+		LayoutVersion:         currentLayoutVersion,
 		Language:              i18n.LocaleZhCN,
 		Theme:                 "cadmium-light",
 		EditorMode:            ModeLive,
@@ -78,10 +85,10 @@ func Default() Preferences {
 		AutoSaveDelayMs:       3000,
 		ShowSidebar:           true,
 		SidebarTab:            SidebarFiles,
-		SidebarWidth:          230,
+		SidebarWidth:          260,
 		ShowTabBar:            true,
-		ShowToolbar:           true,
-		ShowStatusBar:         true,
+		ShowToolbar:           false,
+		ShowStatusBar:         false,
 		EndOfLine:             EOLLF,
 		EnsureTrailingNewline: true,
 		BulletListMarker:      "-",
@@ -125,7 +132,7 @@ func (p *Preferences) Normalize() {
 	}
 	p.TabSize = clampInt(p.TabSize, 2, 8, 4)
 	p.AutoSaveDelayMs = clampInt(p.AutoSaveDelayMs, 500, 60000, 3000)
-	p.SidebarWidth = clampInt(p.SidebarWidth, 180, 480, 230)
+	p.SidebarWidth = clampInt(p.SidebarWidth, 210, 480, 260)
 	if p.OpenFiles == nil {
 		p.OpenFiles = []string{}
 	}
@@ -183,9 +190,17 @@ func Load(path string) (Preferences, error) {
 		}
 		return prefs, err
 	}
+	// Reset LayoutVersion before unmarshaling so pre-redesign files lacking
+	// the field read as version 0 and trigger one-time chrome migration.
+	prefs.LayoutVersion = 0
 	unmarshalErr := json.Unmarshal(data, &prefs)
 	if unmarshalErr != nil {
 		return Default(), unmarshalErr
+	}
+	if prefs.LayoutVersion < currentLayoutVersion {
+		prefs.ShowToolbar = false
+		prefs.ShowStatusBar = false
+		prefs.LayoutVersion = currentLayoutVersion
 	}
 	prefs.Normalize()
 	return prefs, nil

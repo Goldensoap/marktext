@@ -1,6 +1,7 @@
 package app
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -19,17 +20,16 @@ func TestHeadlessNativeUI_DefaultsToSimplifiedChineseAndSwitchesModes(t *testing
 
 	tt := ui.NewTester(editorApp.View, 1280, 820)
 
-	// Verify Simplified Chinese chrome renders out of the box.
+	// Verify Simplified Chinese mainline chrome renders out of the box without
+	// legacy permanent toolbar or status bar clutter.
 	expectedTexts := []string{
+		"主菜单",
 		"文件",
-		"大纲",
 		"搜索",
+		"大纲",
 		"未命名-1",
-		"实时预览",
-		"分屏",
-		"源码",
-		"阅读",
-		"简体中文",
+		"文档统计",
+		"0 字",
 		"设置",
 	}
 	for _, label := range expectedTexts {
@@ -38,8 +38,8 @@ func TestHeadlessNativeUI_DefaultsToSimplifiedChineseAndSwitchesModes(t *testing
 		}
 	}
 
-	// Click "+" to create a second tab and confirm "未命名-2" appears.
-	clickErr := tt.Click("+")
+	// Click "+" (新建标签页) in the flat tab bar to create a second tab.
+	clickErr := tt.Click("新建标签页")
 	if clickErr != nil {
 		t.Fatalf("click new tab button: %v", clickErr)
 	}
@@ -47,7 +47,15 @@ func TestHeadlessNativeUI_DefaultsToSimplifiedChineseAndSwitchesModes(t *testing
 		t.Fatalf("expected second untitled tab '未命名-2', visible: %v", tt.Texts())
 	}
 
-	// Switch to Reading Mode via the segmented mode switcher.
+	// Open the titlebar Document Statistics & View Mode popover and switch to Reading Mode.
+	statsErr := tt.Click("文档统计")
+	if statsErr != nil {
+		t.Fatalf("click 文档统计 trigger: %v", statsErr)
+	}
+	if !editorApp.StatsPopoverOpen || !tt.HasText("视图模式") || !tt.HasText("简体中文") {
+		t.Fatalf("expected Document Statistics popover open, visible: %v", tt.Texts())
+	}
+
 	readClickErr := tt.Click("阅读")
 	if readClickErr != nil {
 		t.Fatalf("click 阅读 mode segment: %v", readClickErr)
@@ -59,14 +67,17 @@ func TestHeadlessNativeUI_DefaultsToSimplifiedChineseAndSwitchesModes(t *testing
 		t.Fatalf("expected read-only banner in Reading Mode")
 	}
 
-	// Switch back to Live WYSIWYG mode and open Preferences modal.
+	// Switch back to Live WYSIWYG mode, dismiss popover, and open Preferences from the icon rail.
 	liveClickErr := tt.Click("实时预览")
 	if liveClickErr != nil {
 		t.Fatalf("click 实时预览 mode segment: %v", liveClickErr)
 	}
+	editorApp.StatsPopoverOpen = false
+	tt.Frame()
+
 	prefClickErr := tt.Click("设置")
 	if prefClickErr != nil {
-		t.Fatalf("click 设置 button: %v", prefClickErr)
+		t.Fatalf("click 设置 icon rail button: %v", prefClickErr)
 	}
 	if !editorApp.PrefsOpen || !tt.HasText("偏好设置") || !tt.HasText("界面语言") {
 		t.Fatalf("expected Simplified Chinese Preferences modal open, visible: %v", tt.Texts())
@@ -79,6 +90,52 @@ func TestHeadlessNativeUI_DefaultsToSimplifiedChineseAndSwitchesModes(t *testing
 	}
 	if editorApp.PrefsOpen {
 		t.Fatalf("expected Preferences modal closed after clicking 完成")
+	}
+}
+
+func TestHeadlessNativeUI_FloatingFormatBarAndSidebarRailNavigation(t *testing.T) {
+	t.Cleanup(func() { i18n.SetLocale(i18n.LocaleZhCN) })
+
+	prefs := config.Default()
+	prefs.Theme = "material-dark"
+	editorApp := New("", prefs)
+	tab := editorApp.Docs.Active()
+	tab.Rich.InsertText("### Why another markdown editor?\n\nHello MarkText")
+	tab.Rich.SetSelection(4, 10)
+
+	tt := ui.NewTester(editorApp.View, 1280, 820)
+	// First frame lays out richtext; second frame places CaretRect-anchored overlay.
+	tt.Frame()
+
+	if !tt.HasText("粗体") || !tt.HasText("清除格式") {
+		t.Fatalf("expected floating format pill buttons on active selection, visible: %v", tt.Texts())
+	}
+
+	// Clicking Bold on the floating format pill applies bold without losing selection.
+	boldErr := tt.Click("粗体")
+	if boldErr != nil {
+		t.Fatalf("click 粗体 on floating format pill: %v", boldErr)
+	}
+	if a, b := tab.Rich.Selection(); a == b {
+		t.Fatalf("expected selection preserved after clicking floating Bold button")
+	}
+
+	// Switch left icon rail to Search and verify search field renders.
+	searchErr := tt.Click("搜索")
+	if searchErr != nil {
+		t.Fatalf("click 搜索 icon rail button: %v", searchErr)
+	}
+	if editorApp.Prefs.SidebarTab != config.SidebarSearch {
+		t.Fatalf("expected SidebarTab %q, got %q", config.SidebarSearch, editorApp.Prefs.SidebarTab)
+	}
+
+	// Switch left icon rail to Outline and verify heading appears.
+	outlineErr := tt.Click("大纲")
+	if outlineErr != nil {
+		t.Fatalf("click 大纲 icon rail button: %v", outlineErr)
+	}
+	if editorApp.Prefs.SidebarTab != config.SidebarOutline {
+		t.Fatalf("expected SidebarTab %q, got %q", config.SidebarOutline, editorApp.Prefs.SidebarTab)
 	}
 }
 
@@ -109,13 +166,13 @@ func TestHeadlessNativeUI_UnsavedTabAlertAndLanguageSwitch(t *testing.T) {
 	// Verify runtime language switch updates UI to English and back to Simplified Chinese.
 	editorApp.ActionSetLanguage(i18n.LocaleEn)
 	tt.Frame()
-	if !tt.HasText("Outline") || !tt.HasText("English") {
+	if !tt.HasText("Outline") || !tt.HasText("New Tab") {
 		t.Fatalf("expected English UI after switching to en, visible: %v", tt.Texts())
 	}
 
 	editorApp.ActionSetLanguage(i18n.LocaleZhCN)
 	tt.Frame()
-	if !tt.HasText("大纲") || !tt.HasText("简体中文") {
+	if !tt.HasText("大纲") || !tt.HasText("新建标签页") {
 		t.Fatalf("expected Simplified Chinese UI restored, visible: %v", tt.Texts())
 	}
 }
@@ -154,5 +211,27 @@ func TestHeadlessNativeUI_ClosingLastTabShowsEmptyStateWithoutEscalatingNumbers(
 	}
 	if len(editorApp.Docs.Tabs) != 1 || !tt.HasText("未命名-1") {
 		t.Fatalf("expected fresh tab to reuse '未命名-1', visible: %v", tt.Texts())
+	}
+}
+
+func TestHeadlessNativeUI_FolderTreeRendersFiles(t *testing.T) {
+	t.Cleanup(func() { i18n.SetLocale(i18n.LocaleZhCN) })
+
+	dir := t.TempDir()
+	notePath := filepath.Join(dir, "roadmap.md")
+	writeErr := os.WriteFile(notePath, []byte("# 路线图\n\n内容"), 0o644)
+	if writeErr != nil {
+		t.Fatalf("write note: %v", writeErr)
+	}
+
+	editorApp := New("", config.Default())
+	openErr := editorApp.OpenFolderPath(dir)
+	if openErr != nil {
+		t.Fatalf("open folder: %v", openErr)
+	}
+
+	tt := ui.NewTester(editorApp.View, 1280, 820)
+	if !tt.HasText("roadmap.md") {
+		t.Fatalf("expected folder tree to render roadmap.md, visible: %v", tt.Texts())
 	}
 }

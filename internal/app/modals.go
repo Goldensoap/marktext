@@ -204,26 +204,51 @@ func (a *App) renderPrefsGeneral(c *ui.Context) {
 func (a *App) renderPrefsAppearance(c *ui.Context, activePal theme.Palette) {
 	tr := i18n.T()
 	palettes := theme.All()
-	ui.Column(c).Gap(8).AlignSelf(ui.Stretch).Children(func() {
-		ui.Text(c, tr.Preferences.Theme).FontSize(13).Bold()
-		ui.Row(c).Gap(8).Wrap().Children(func() {
+	ui.Column(c).Gap(10).AlignSelf(ui.Stretch).Children(func() {
+		ui.Text(c, tr.Preferences.Theme).FontSize(13).FontWeight(600).TextColor(toUIColor(activePal.EditorFg))
+		ui.Row(c).Gap(10).Wrap().Children(func() {
 			for _, p := range palettes {
 				candidate := p
 				selected := candidate.ID == activePal.ID
-				card := ui.Column(c.Key(candidate.ID)).Width(155).Padding(10).Radius(8).Gap(6).
-					Background(toUIColor(candidate.EditorBg))
+				card := ui.Column(c.Key(candidate.ID)).Width(158).Radius(8).Clip().
+					Background(toUIColor(candidate.EditorBg)).Cursor(ui.CursorPointer)
 				if selected {
 					card.Border(2, toUIColor(candidate.Accent))
 				} else {
 					card.Border(1, toUIColor(candidate.Border))
 				}
+				card.Children(func() {
+					// Mini MarkText window swatch previewing sidebar + editor + prose lines.
+					ui.Row(c).Height(54).AlignSelf(ui.Stretch).Children(func() {
+						ui.Column(c).Width(36).AlignSelf(ui.Stretch).
+							Background(toUIColor(candidate.SidebarBg)).
+							BorderWidth(0, 1, 0, 0).BorderColor(toUIColor(candidate.SidebarBorder)).
+							Padding(8, 6).Gap(5).Children(func() {
+							ui.Box(c).Height(4).Width(18).Radius(2).Background(toUIColor(candidate.Accent))
+							ui.Box(c).Height(3).Width(22).Radius(1.5).Background(toUIColor(candidate.SidebarFg.WithAlpha(110)))
+							ui.Box(c).Height(3).Width(16).Radius(1.5).Background(toUIColor(candidate.SidebarFg.WithAlpha(80)))
+						})
+						ui.Column(c).Grow(1).AlignSelf(ui.Stretch).Padding(9, 10).Gap(5).Children(func() {
+							ui.Box(c).Height(5).Width(54).Radius(2).Background(toUIColor(candidate.Heading))
+							ui.Box(c).Height(3).Width(88).Radius(1.5).Background(toUIColor(candidate.EditorFg.WithAlpha(135)))
+							ui.Box(c).Height(3).Width(70).Radius(1.5).Background(toUIColor(candidate.EditorFg.WithAlpha(105)))
+							ui.Row(c).Gap(6).Padding(2, 0, 0, 0).Children(func() {
+								ui.Box(c).Height(4).Width(24).Radius(2).Background(toUIColor(candidate.Link))
+								ui.Box(c).Height(4).Width(34).Radius(2).Background(toUIColor(candidate.CodeBlockBg))
+							})
+						})
+					})
+					ui.Row(c).AlignSelf(ui.Stretch).Padding(7, 10).AlignItems(ui.Center).
+						Background(toUIColor(candidate.SidebarBg)).
+						BorderWidth(1, 0, 0, 0).BorderColor(toUIColor(candidate.SidebarBorder)).Children(func() {
+						ui.Text(c, candidate.DisplayName()).FontSize(12).FontWeight(600).SingleLine().Grow(1).
+							TextColor(toUIColor(candidate.EditorFg))
+						ui.Box(c).Size(8, 8).Radius(4).Background(toUIColor(candidate.Accent))
+					})
+				})
 				if card.Clicked() {
 					a.ActionSetTheme(candidate.ID)
 				}
-				card.Children(func() {
-					ui.Text(c, candidate.DisplayName()).FontSize(13).Bold().TextColor(toUIColor(candidate.EditorFg))
-					ui.Box(c).Height(6).Width(48).Radius(3).Background(toUIColor(candidate.Accent))
-				})
 			}
 		})
 	})

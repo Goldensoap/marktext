@@ -96,6 +96,7 @@ type Catalog struct {
 		ShowFiles         string
 		ShowOutline       string
 		CommandPalette    string
+		AppMenu           string
 		Theme             string
 		Help              string
 		MarkdownReference string
@@ -145,6 +146,7 @@ type Catalog struct {
 		Delete             string
 		EmptyOutline       string
 		SearchPlaceholder  string
+		SearchHint         string
 		SearchNoFolder     string
 		SearchNoResults    string
 		SearchMatchesCount string // Format verbs: %d matches, %d files.
@@ -186,15 +188,18 @@ type Catalog struct {
 	}
 
 	Status struct {
-		LineCol     string // Format verbs: %d line, %d column.
-		Words       string // Format verb: %d words.
-		Characters  string // Format verb: %d characters.
-		Paragraphs  string // Format verb: %d paragraphs.
-		ReadingTime string // Format verb: %d minutes.
-		Saved       string
-		Modified    string
-		AutoSaveOn  string
-		UTF8        string
+		LineCol            string // Format verbs: %d line, %d column.
+		Words              string // Format verb: %d words.
+		WordCounterCompact string // Compact titlebar pill; format verb: %d words.
+		StatisticsTitle    string
+		ViewSection        string
+		Characters         string // Format verb: %d characters.
+		Paragraphs         string // Format verb: %d paragraphs.
+		ReadingTime        string // Format verb: %d minutes.
+		Saved              string
+		Modified           string
+		AutoSaveOn         string
+		UTF8               string
 	}
 
 	Preferences struct {
@@ -369,6 +374,7 @@ var zhCNCatalog = func() Catalog {
 	c.Menu.ShowFiles = "显示文件树"
 	c.Menu.ShowOutline = "显示大纲目录"
 	c.Menu.CommandPalette = "命令面板…"
+	c.Menu.AppMenu = "主菜单"
 
 	c.Menu.Theme = "主题"
 	c.Menu.Help = "帮助"
@@ -414,7 +420,8 @@ var zhCNCatalog = func() Catalog {
 	c.Sidebar.Rename = "重命名"
 	c.Sidebar.Delete = "删除"
 	c.Sidebar.EmptyOutline = "当前文档暂无标题"
-	c.Sidebar.SearchPlaceholder = "在文件夹中搜索文本…"
+	c.Sidebar.SearchPlaceholder = "在文件夹中搜索…"
+	c.Sidebar.SearchHint = "输入关键词在当前目录中检索"
 	c.Sidebar.SearchNoFolder = "请先打开一个文件夹后再进行全局搜索"
 	c.Sidebar.SearchNoResults = "未找到匹配结果"
 	c.Sidebar.SearchMatchesCount = "在 %d 个文件中找到 %d 处匹配"
@@ -452,6 +459,9 @@ var zhCNCatalog = func() Catalog {
 
 	c.Status.LineCol = "行 %d，列 %d"
 	c.Status.Words = "字数 %d"
+	c.Status.WordCounterCompact = "%d 字"
+	c.Status.StatisticsTitle = "文档统计"
+	c.Status.ViewSection = "视图模式"
 	c.Status.Characters = "字符 %d"
 	c.Status.Paragraphs = "段落 %d"
 	c.Status.ReadingTime = "约 %d 分钟阅读"
@@ -626,6 +636,7 @@ var enCatalog = func() Catalog {
 	c.Menu.ShowFiles = "Show Files"
 	c.Menu.ShowOutline = "Show Outline"
 	c.Menu.CommandPalette = "Command Palette…"
+	c.Menu.AppMenu = "Menu"
 
 	c.Menu.Theme = "Theme"
 	c.Menu.Help = "Help"
@@ -671,7 +682,8 @@ var enCatalog = func() Catalog {
 	c.Sidebar.Rename = "Rename"
 	c.Sidebar.Delete = "Delete"
 	c.Sidebar.EmptyOutline = "No headings in document"
-	c.Sidebar.SearchPlaceholder = "Search text in folder…"
+	c.Sidebar.SearchPlaceholder = "Search in folder…"
+	c.Sidebar.SearchHint = "Type keywords to search in folder"
 	c.Sidebar.SearchNoFolder = "Open a folder first to search across files"
 	c.Sidebar.SearchNoResults = "No results found"
 	c.Sidebar.SearchMatchesCount = "%d matches across %d files"
@@ -709,6 +721,9 @@ var enCatalog = func() Catalog {
 
 	c.Status.LineCol = "Ln %d, Col %d"
 	c.Status.Words = "Words %d"
+	c.Status.WordCounterCompact = "W %d"
+	c.Status.StatisticsTitle = "Document Statistics"
+	c.Status.ViewSection = "View Mode"
 	c.Status.Characters = "Chars %d"
 	c.Status.Paragraphs = "Paras %d"
 	c.Status.ReadingTime = "~%d min read"

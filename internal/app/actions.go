@@ -372,6 +372,7 @@ func (a *App) ActionToggleSidebar() {
 func (a *App) ActionSetTheme(themeID string) {
 	p := theme.Get(themeID)
 	a.Prefs.Theme = p.ID
+	a.themeSpansVersion++
 	if a.Win != nil {
 		a.syncNativeWindowAppearance()
 	}

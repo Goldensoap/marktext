@@ -63,6 +63,7 @@ func NewTab(id int, filePath string, untitledIndex int, content string, defaultE
 		KeepScrollbars: false,
 	}
 	richDoc := richtext.NewDocument(richtext.ParseMarkdown(buf.String()))
+	richDoc.SetSelection(0, 0)
 
 	return &Tab{
 		ID:             id,
@@ -147,6 +148,7 @@ func (t *Tab) SyncToRich() {
 		return
 	}
 	t.Rich.SetText(richtext.ParseMarkdown(t.Source.Buffer.String()))
+	t.Rich.SetSelection(0, 0)
 	t.richFromSource = false
 }
 

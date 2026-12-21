@@ -92,6 +92,8 @@ func main() {
 			Height:          layout.Bounds.Height,
 			MinWidth:        layout.MinWidth,
 			MinHeight:       layout.MinHeight,
+			TitleBarStyle:   mygo.TitleBarHiddenInset,
+			TitleBarHeight:  32,
 			BackgroundColor: app.PaletteHexColor(theme.Get(editorApp.Prefs.Theme).EditorBg),
 			Content:         ui.View(editorApp.View),
 		}

@@ -26,8 +26,11 @@ type App struct {
 	Docs       *document.Manager
 	Win        *mygo.Window
 
-	SidebarWidth float32
-	SplitPercent float32
+	SidebarWidth         float32
+	SplitPercent         float32
+	OpenedFilesCollapsed bool
+	StatsPopoverOpen     bool
+	themeSpansVersion    int
 
 	FolderPath    string
 	FolderRoot    *workspace.Node
@@ -220,6 +223,7 @@ func (a *App) enqueueToast(msg string) {
 func (a *App) View(c *ui.Context) {
 	pal := theme.Get(a.Prefs.Theme)
 	c.SetTheme(buildWindowTheme(pal))
+	c.SetMenuPresentation(ui.PopoverMenus)
 
 	if a.pendingToast != "" {
 		c.Toast(a.pendingToast)
@@ -235,8 +239,8 @@ func (a *App) View(c *ui.Context) {
 				a.renderSidebar(c, pal)
 			}, func() {
 				a.renderMainWorkspace(c, pal)
-			}).SplitReset(250).SplitLimits(ui.SplitLimits{
-				FirstMin:  180,
+			}).SplitReset(260).SplitGap(0).SplitLimits(ui.SplitLimits{
+				FirstMin:  210,
 				FirstMax:  480,
 				SecondMin: 360,
 			}).Grow(1).MinHeight(0)

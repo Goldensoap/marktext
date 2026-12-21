@@ -27,4 +27,9 @@ func TestGetFallbackAndLocalizedNames(t *testing.T) {
 	if def.DisplayName() != "Cadmium Light" {
 		t.Fatalf("expected English theme name 'Cadmium Light', got %q", def.DisplayName())
 	}
+
+	mat := Get("material-dark")
+	if mat.ID != "material-dark" || !mat.IsDark {
+		t.Fatalf("expected material-dark dark palette, got %+v", mat)
+	}
 }

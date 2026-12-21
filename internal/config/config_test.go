@@ -67,4 +67,31 @@ func TestLoadSaveAndPartialOverlay(t *testing.T) {
 	if len(roundTrip.RecentFiles) != 2 || filepath.Base(roundTrip.RecentFiles[0]) != "a.md" {
 		t.Fatalf("unexpected recent files deduplication order: %v", roundTrip.RecentFiles)
 	}
+
+	// Legacy config without layoutVersion migrates old docked toolbar/status bar off,
+	// while explicit toggles saved at currentLayoutVersion are preserved.
+	legacyPath := filepath.Join(dir, "legacy.json")
+	writeLegacyErr := os.WriteFile(legacyPath, []byte(`{"showToolbar": true, "showStatusBar": true}`), 0o644)
+	if writeLegacyErr != nil {
+		t.Fatalf("write legacy json: %v", writeLegacyErr)
+	}
+	migrated, err := Load(legacyPath)
+	if err != nil {
+		t.Fatalf("load legacy json: %v", err)
+	}
+	if migrated.ShowToolbar || migrated.ShowStatusBar {
+		t.Fatalf("expected legacy config to migrate docked bars off, got toolbar=%v status=%v", migrated.ShowToolbar, migrated.ShowStatusBar)
+	}
+	migrated.ShowToolbar = true
+	saveMigratedErr := Save(legacyPath, migrated)
+	if saveMigratedErr != nil {
+		t.Fatalf("save migrated json: %v", saveMigratedErr)
+	}
+	reloaded, err := Load(legacyPath)
+	if err != nil {
+		t.Fatalf("reload migrated json: %v", err)
+	}
+	if !reloaded.ShowToolbar {
+		t.Fatalf("expected explicit ShowToolbar=true after migration to persist")
+	}
 }
