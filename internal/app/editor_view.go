@@ -29,7 +29,11 @@ func (a *App) renderMainWorkspace(c *ui.Context, pal theme.Palette) {
 		if a.Prefs.ShowTabBar && len(a.Docs.Tabs) > 0 {
 			a.renderTabBar(c, pal)
 		}
-		a.renderEditorSurface(c, pal)
+		if a.Git.Expanded {
+			a.renderMainGitGraph(c, pal)
+		} else {
+			a.renderEditorSurface(c, pal)
+		}
 	})
 }
 
@@ -70,6 +74,18 @@ func (a *App) renderTitleBar(c *ui.Context, pal theme.Palette) {
 		// Centered quiet document title with subtle unsaved dot, matching
 		// MarkText's frameless title bar.
 		ui.Row(c).Grow(1).MinWidth(0).Justify(ui.Center).AlignItems(ui.Center).Gap(6).DragWindow().Children(func() {
+			if a.Git.Expanded {
+				gitTitle := tr.GitGraph.Title
+				if a.Git.Snapshot != nil && a.Git.Snapshot.RepoName != "" {
+					gitTitle = a.Git.Snapshot.RepoName + " · " + tr.GitGraph.Title
+				}
+				titleCol := toUIColor(pal.EditorMuted)
+				if c.WindowActive() {
+					titleCol = toUIColor(pal.EditorFg.WithAlpha(210))
+				}
+				ui.Text(c, gitTitle).FontSize(13).SingleLine().TextColor(titleCol)
+				return
+			}
 			if tab == nil {
 				ui.Text(c, tr.AppName).FontSize(13).SingleLine().TextColor(toUIColor(pal.EditorMuted))
 				return
@@ -87,7 +103,7 @@ func (a *App) renderTitleBar(c *ui.Context, pal theme.Palette) {
 		// Right cluster: MarkText's compact word counter pill (e.g. "W 79" / "79 字")
 		// opening the floating Document Statistics & View Mode popover.
 		ui.Row(c).Width(140).Shrink(0).Justify(ui.End).AlignItems(ui.Center).Gap(4).Children(func() {
-			if tab == nil {
+			if tab == nil || a.Git.Expanded {
 				return
 			}
 			stats := mdutil.ComputeStats(tab.Markdown())
@@ -393,6 +409,17 @@ func (a *App) populateInWindowMenu(m *ui.Menu) {
 		if sub.Item(tr.Menu.ToggleToolbar).Checked(a.Prefs.ShowToolbar).Chosen() {
 			a.Prefs.ShowToolbar = !a.Prefs.ShowToolbar
 			a.SavePreferences()
+		}
+		sub.Separator()
+		if sub.Item(tr.Menu.ShowGitGraph).Shortcut(ui.Cmd|ui.Shift, ui.KeyG).Chosen() {
+			a.ActionShowGitGraphSidebar()
+		}
+		if sub.Item(tr.Menu.ExpandGitGraph).Checked(a.Git.Expanded).Chosen() {
+			if a.Git.Expanded {
+				a.ActionCloseExpandedGitGraph()
+			} else {
+				a.ActionExpandGitGraph()
+			}
 		}
 		sub.Separator()
 		if sub.Item(tr.Menu.CommandPalette).Shortcut(ui.Cmd|ui.Shift, ui.KeyP).Chosen() {

@@ -95,6 +95,8 @@ type Catalog struct {
 		CenterWindow      string
 		ShowFiles         string
 		ShowOutline       string
+		ShowGitGraph      string
+		ExpandGitGraph    string
 		CommandPalette    string
 		AppMenu           string
 		Theme             string
@@ -134,6 +136,7 @@ type Catalog struct {
 		Files              string
 		Outline            string
 		Search             string
+		GitGraph           string
 		OpenedFiles        string
 		ProjectFolder      string
 		NoFolderOpen       string
@@ -249,6 +252,71 @@ type Catalog struct {
 		LinkURL         string
 		MarkdownGuide   string
 		ReferenceSample string
+	}
+
+	GitGraph struct {
+		Title              string
+		SourceControlTitle string
+		OpenGitGraph       string
+		StagedChanges      string
+		WorkingChanges     string
+		CleanWorkingTree   string
+		RepoLabel          string
+		BranchesLabel      string
+		ShowRemoteBranches string
+		ReadOnlyBadge      string
+		ExpandView         string
+		BackToEditor       string
+		Refresh            string
+		AllBranches        string
+		IncludeRemotes     string
+		SearchPlaceholder  string
+		NoFolderTitle      string
+		NoFolderHint       string
+		NotRepoTitle       string
+		NotRepoHint        string
+		GitMissingTitle    string
+		GitMissingHint     string
+		EmptyRepo          string
+		Loading            string
+		LoadingDetail      string
+		LoadingDiff        string
+		UncommittedChanges string // Format verb: %d file count.
+		LoadMore           string
+		NoMatchingCommits  string
+		CommitsCount       string // Format verb: %d commit count.
+		FilteredCount      string // Format verbs: %d matched, %d total.
+		ColGraph           string
+		ColDescription     string
+		ColDate            string
+		ColAuthor          string
+		ColCommit          string
+		CommitDetails      string
+		ChangedFiles       string // Format verb: %d file count.
+		NoFileSelected     string
+		SelectCommitHint   string
+		BinaryFile         string
+		EmptyDiff          string
+		DiffTruncated      string // Format verb: %d line count.
+		AuthorLabel        string
+		CommitterLabel     string
+		ParentsLabel       string
+		CopyHash           string
+		CopyShortHash      string
+		CopySubject        string
+		CopyMessage        string
+		CopiedToast        string
+		OpenFileInEditor   string
+		ViewDiff           string
+		WrapLines          string
+		DetachedHead       string
+		StagedBadge        string
+		UnstagedBadge      string
+		UntrackedBadge     string
+		JustNow            string
+		MinutesAgo         string // Format verb: %d minutes.
+		HoursAgo           string // Format verb: %d hours.
+		DaysAgo            string // Format verb: %d days.
 	}
 }
 
@@ -373,6 +441,8 @@ var zhCNCatalog = func() Catalog {
 	c.Menu.CenterWindow = "动态居中窗口"
 	c.Menu.ShowFiles = "显示文件树"
 	c.Menu.ShowOutline = "显示大纲目录"
+	c.Menu.ShowGitGraph = "显示 Git 图谱"
+	c.Menu.ExpandGitGraph = "在主区域打开 Git 图谱"
 	c.Menu.CommandPalette = "命令面板…"
 	c.Menu.AppMenu = "主菜单"
 
@@ -409,6 +479,7 @@ var zhCNCatalog = func() Catalog {
 	c.Sidebar.Files = "文件"
 	c.Sidebar.Outline = "大纲"
 	c.Sidebar.Search = "搜索"
+	c.Sidebar.GitGraph = "Git 图谱"
 	c.Sidebar.OpenedFiles = "已打开的文件"
 	c.Sidebar.ProjectFolder = "工作区目录"
 	c.Sidebar.NoFolderOpen = "尚未打开任何文件夹"
@@ -560,6 +631,69 @@ func main() {
 | 内存占用 | 数百 MB | 极低原生占用 |
 | 默认语言 | 英文 (en) | 简体中文 (zh-CN) |
 `
+
+	c.GitGraph.Title = "Git 图谱"
+	c.GitGraph.SourceControlTitle = "源代码管理"
+	c.GitGraph.OpenGitGraph = "打开 Git 图谱"
+	c.GitGraph.StagedChanges = "暂存的更改"
+	c.GitGraph.WorkingChanges = "更改"
+	c.GitGraph.CleanWorkingTree = "工作区干净，暂无未提交更改"
+	c.GitGraph.RepoLabel = "仓库："
+	c.GitGraph.BranchesLabel = "分支："
+	c.GitGraph.ShowRemoteBranches = "显示远程分支"
+	c.GitGraph.ReadOnlyBadge = "只读"
+	c.GitGraph.ExpandView = "在主区域展开"
+	c.GitGraph.BackToEditor = "返回编辑器"
+	c.GitGraph.Refresh = "刷新"
+	c.GitGraph.AllBranches = "所有分支"
+	c.GitGraph.IncludeRemotes = "远程分支"
+	c.GitGraph.SearchPlaceholder = "筛选提交、作者、Hash 或分支…"
+	c.GitGraph.NoFolderTitle = "尚未打开文件夹"
+	c.GitGraph.NoFolderHint = "打开包含 Git 仓库的文件夹即可查看提交图谱"
+	c.GitGraph.NotRepoTitle = "当前文件夹不是 Git 仓库"
+	c.GitGraph.NotRepoHint = "未在当前目录或上级目录检测到 .git 仓库"
+	c.GitGraph.GitMissingTitle = "未检测到 Git 命令"
+	c.GitGraph.GitMissingHint = "请确认系统已安装 git 并已加入 PATH 环境变量"
+	c.GitGraph.EmptyRepo = "该仓库暂无提交记录"
+	c.GitGraph.Loading = "正在加载提交图谱…"
+	c.GitGraph.LoadingDetail = "正在加载提交详情…"
+	c.GitGraph.LoadingDiff = "正在加载文件差异…"
+	c.GitGraph.UncommittedChanges = "未提交的更改 (%d)"
+	c.GitGraph.LoadMore = "加载更多提交"
+	c.GitGraph.NoMatchingCommits = "没有匹配的提交记录"
+	c.GitGraph.CommitsCount = "共 %d 条提交"
+	c.GitGraph.FilteredCount = "匹配 %d / %d 条"
+	c.GitGraph.ColGraph = "图谱"
+	c.GitGraph.ColDescription = "描述"
+	c.GitGraph.ColDate = "日期"
+	c.GitGraph.ColAuthor = "作者"
+	c.GitGraph.ColCommit = "提交"
+	c.GitGraph.CommitDetails = "提交详情"
+	c.GitGraph.ChangedFiles = "变更文件 (%d)"
+	c.GitGraph.NoFileSelected = "选择左侧文件以查看差异"
+	c.GitGraph.SelectCommitHint = "点击任意提交查看详情与变更文件"
+	c.GitGraph.BinaryFile = "二进制文件，无法显示文本差异"
+	c.GitGraph.EmptyDiff = "无文本差异内容"
+	c.GitGraph.DiffTruncated = "差异内容过长，仅显示前 %d 行"
+	c.GitGraph.AuthorLabel = "作者"
+	c.GitGraph.CommitterLabel = "提交者"
+	c.GitGraph.ParentsLabel = "父提交"
+	c.GitGraph.CopyHash = "复制 Commit Hash"
+	c.GitGraph.CopyShortHash = "复制短 Hash"
+	c.GitGraph.CopySubject = "复制提交标题"
+	c.GitGraph.CopyMessage = "复制完整提交信息"
+	c.GitGraph.CopiedToast = "已复制到剪贴板"
+	c.GitGraph.OpenFileInEditor = "在编辑器中打开"
+	c.GitGraph.ViewDiff = "查看差异"
+	c.GitGraph.WrapLines = "自动换行"
+	c.GitGraph.DetachedHead = "游离 HEAD"
+	c.GitGraph.StagedBadge = "已暂存"
+	c.GitGraph.UnstagedBadge = "未暂存"
+	c.GitGraph.UntrackedBadge = "未跟踪"
+	c.GitGraph.JustNow = "刚刚"
+	c.GitGraph.MinutesAgo = "%d 分钟前"
+	c.GitGraph.HoursAgo = "%d 小时前"
+	c.GitGraph.DaysAgo = "%d 天前"
 	return c
 }()
 
@@ -635,6 +769,8 @@ var enCatalog = func() Catalog {
 	c.Menu.CenterWindow = "Center Window"
 	c.Menu.ShowFiles = "Show Files"
 	c.Menu.ShowOutline = "Show Outline"
+	c.Menu.ShowGitGraph = "Show Git Graph"
+	c.Menu.ExpandGitGraph = "Open Git Graph View"
 	c.Menu.CommandPalette = "Command Palette…"
 	c.Menu.AppMenu = "Menu"
 
@@ -671,6 +807,7 @@ var enCatalog = func() Catalog {
 	c.Sidebar.Files = "Files"
 	c.Sidebar.Outline = "Outline"
 	c.Sidebar.Search = "Search"
+	c.Sidebar.GitGraph = "Git Graph"
 	c.Sidebar.OpenedFiles = "Opened Files"
 	c.Sidebar.ProjectFolder = "Workspace Folder"
 	c.Sidebar.NoFolderOpen = "No folder opened"
@@ -776,5 +913,68 @@ var enCatalog = func() Catalog {
 	c.Dialog.LinkURL = "URL"
 	c.Dialog.MarkdownGuide = "Markdown Guide.md"
 	c.Dialog.ReferenceSample = "# MarkText Native — Markdown Guide\n\nWelcome to **MarkText** built on **MyGo Native GPU UI**!\n"
+
+	c.GitGraph.Title = "Git Graph"
+	c.GitGraph.SourceControlTitle = "Source Control"
+	c.GitGraph.OpenGitGraph = "Open Git Graph"
+	c.GitGraph.StagedChanges = "Staged Changes"
+	c.GitGraph.WorkingChanges = "Changes"
+	c.GitGraph.CleanWorkingTree = "Working tree clean — no uncommitted changes"
+	c.GitGraph.RepoLabel = "Repo:"
+	c.GitGraph.BranchesLabel = "Branches:"
+	c.GitGraph.ShowRemoteBranches = "Show Remote Branches"
+	c.GitGraph.ReadOnlyBadge = "Read-Only"
+	c.GitGraph.ExpandView = "Expand View"
+	c.GitGraph.BackToEditor = "Back to Editor"
+	c.GitGraph.Refresh = "Refresh"
+	c.GitGraph.AllBranches = "All Branches"
+	c.GitGraph.IncludeRemotes = "Remotes"
+	c.GitGraph.SearchPlaceholder = "Filter commits, author, hash, branch…"
+	c.GitGraph.NoFolderTitle = "No folder opened"
+	c.GitGraph.NoFolderHint = "Open a folder inside a Git repository to view its commit graph"
+	c.GitGraph.NotRepoTitle = "Not a Git Repository"
+	c.GitGraph.NotRepoHint = "No .git repository was found in this folder or its parents"
+	c.GitGraph.GitMissingTitle = "Git Not Available"
+	c.GitGraph.GitMissingHint = "Install git and ensure it is available on PATH"
+	c.GitGraph.EmptyRepo = "This repository has no commits yet"
+	c.GitGraph.Loading = "Loading commit graph…"
+	c.GitGraph.LoadingDetail = "Loading commit details…"
+	c.GitGraph.LoadingDiff = "Loading file diff…"
+	c.GitGraph.UncommittedChanges = "Uncommitted Changes (%d)"
+	c.GitGraph.LoadMore = "Load More Commits"
+	c.GitGraph.NoMatchingCommits = "No matching commits"
+	c.GitGraph.CommitsCount = "%d commits"
+	c.GitGraph.FilteredCount = "%d / %d matched"
+	c.GitGraph.ColGraph = "Graph"
+	c.GitGraph.ColDescription = "Description"
+	c.GitGraph.ColDate = "Date"
+	c.GitGraph.ColAuthor = "Author"
+	c.GitGraph.ColCommit = "Commit"
+	c.GitGraph.CommitDetails = "Commit Details"
+	c.GitGraph.ChangedFiles = "Changed Files (%d)"
+	c.GitGraph.NoFileSelected = "Select a file to view its diff"
+	c.GitGraph.SelectCommitHint = "Select a commit to inspect details and changed files"
+	c.GitGraph.BinaryFile = "Binary file — text diff not available"
+	c.GitGraph.EmptyDiff = "No diff content"
+	c.GitGraph.DiffTruncated = "Diff truncated to first %d lines"
+	c.GitGraph.AuthorLabel = "Author"
+	c.GitGraph.CommitterLabel = "Committer"
+	c.GitGraph.ParentsLabel = "Parents"
+	c.GitGraph.CopyHash = "Copy Commit Hash"
+	c.GitGraph.CopyShortHash = "Copy Short Hash"
+	c.GitGraph.CopySubject = "Copy Subject"
+	c.GitGraph.CopyMessage = "Copy Full Message"
+	c.GitGraph.CopiedToast = "Copied to clipboard"
+	c.GitGraph.OpenFileInEditor = "Open in Editor"
+	c.GitGraph.ViewDiff = "View Diff"
+	c.GitGraph.WrapLines = "Wrap"
+	c.GitGraph.DetachedHead = "Detached HEAD"
+	c.GitGraph.StagedBadge = "Staged"
+	c.GitGraph.UnstagedBadge = "Unstaged"
+	c.GitGraph.UntrackedBadge = "Untracked"
+	c.GitGraph.JustNow = "just now"
+	c.GitGraph.MinutesAgo = "%dm ago"
+	c.GitGraph.HoursAgo = "%dh ago"
+	c.GitGraph.DaysAgo = "%dd ago"
 	return c
 }()

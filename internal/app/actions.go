@@ -25,6 +25,8 @@ func (a *App) SelectTab(idx int) {
 		return
 	}
 	a.Docs.ActiveIndex = idx
+	a.Git.Expanded = false
+	a.Git.autoExpandPending = false
 	tab := a.Docs.Active()
 	if tab != nil {
 		tab.PrepareForMode(a.Prefs.EditorMode)
@@ -35,6 +37,8 @@ func (a *App) SelectTab(idx int) {
 // ActionNewTab opens and focuses a fresh untitled Markdown tab.
 func (a *App) ActionNewTab() *document.Tab {
 	tab := a.Docs.NewUntitled("")
+	a.Git.Expanded = false
+	a.Git.autoExpandPending = false
 	tab.PrepareForMode(a.Prefs.EditorMode)
 	a.RefreshWindowChrome()
 	return tab
@@ -49,6 +53,8 @@ func (a *App) OpenFilePath(path string) (*document.Tab, error) {
 		return nil, err
 	}
 	tab.PrepareForMode(a.Prefs.EditorMode)
+	a.Git.Expanded = false
+	a.Git.autoExpandPending = false
 	a.Prefs.AddRecentFile(tab.FilePath)
 	if a.Win != nil {
 		_ = mygo.App.AddRecentDocument(tab.FilePath)
@@ -67,6 +73,7 @@ func (a *App) OpenFolderPath(dir string) error {
 	}
 	a.FolderPath = tree.Path
 	a.FolderRoot = tree
+	a.OnWorkspaceFolderChanged(tree.Path)
 	a.Prefs.LastFolder = tree.Path
 	a.Prefs.AddRecentFolder(tree.Path)
 	a.SavePreferences()
@@ -171,6 +178,9 @@ func (a *App) SaveTabToPath(tab *document.Tab, path string) error {
 	}
 	a.Prefs.AddRecentFile(tab.FilePath)
 	a.ReloadFolderTree()
+	if a.Git.RepoRoot != "" && (a.Prefs.SidebarTab == config.SidebarGit || a.Git.Expanded) {
+		a.RefreshGitGraph()
+	}
 	a.SavePreferences()
 	a.RefreshWindowChrome()
 	a.enqueueToast(i18n.T().Status.Saved + " · " + tab.Title())

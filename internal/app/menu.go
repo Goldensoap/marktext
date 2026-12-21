@@ -288,6 +288,26 @@ func (a *App) BuildMenu() *mygo.Menu {
 				},
 				mygo.Separator(),
 				{
+					Label:       tr.Menu.ShowGitGraph,
+					Accelerator: "CmdOrCtrl+Shift+G",
+					Click:       func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionShowGitGraphSidebar() }) },
+				},
+				{
+					Label:   tr.Menu.ExpandGitGraph,
+					Type:    mygo.MenuItemCheckbox,
+					Checked: a.Git.Expanded,
+					Click: func(*mygo.MenuItem, *mygo.Window) {
+						a.updateUI(func() {
+							if a.Git.Expanded {
+								a.ActionCloseExpandedGitGraph()
+							} else {
+								a.ActionExpandGitGraph()
+							}
+						})
+					},
+				},
+				mygo.Separator(),
+				{
 					Label:       tr.Menu.CenterWindow,
 					Accelerator: "CmdOrCtrl+0",
 					Click:       func(*mygo.MenuItem, *mygo.Window) { a.updateUI(func() { a.ActionCenterWindow() }) },

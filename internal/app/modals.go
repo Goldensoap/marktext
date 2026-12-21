@@ -44,6 +44,8 @@ func (a *App) renderCommandPalette(c *ui.Context) {
 		{ID: "toggle-sidebar", Title: tr.Menu.ToggleSidebar, Keywords: "sidebar 侧边栏", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.KeyJ}},
 		{ID: "center-window", Title: tr.Menu.CenterWindow, Keywords: "center window fit 动态 居中 窗口 屏幕", Shortcut: command.Shortcut{Mods: ui.Cmd, Key: ui.Key0}},
 		{ID: "show-outline", Title: tr.Menu.ShowOutline, Keywords: "outline toc 大纲 目录"},
+		{ID: "show-git-graph", Title: tr.Menu.ShowGitGraph, Keywords: "git graph history branch commit 图谱 历史 分支 提交", Shortcut: command.Shortcut{Mods: ui.Cmd | ui.Shift, Key: ui.KeyG}},
+		{ID: "expand-git-graph", Title: tr.Menu.ExpandGitGraph, Keywords: "git graph expand full diff 图谱 展开 差异"},
 		{ID: "find-folder", Title: tr.Menu.FindInFolder, Keywords: "search folder 搜索 查找 文件夹", Shortcut: command.Shortcut{Mods: ui.Cmd | ui.Shift, Key: ui.KeyF}},
 		{ID: "cycle-theme", Title: tr.Menu.Theme + " · " + theme.Next(a.Prefs.Theme).DisplayName(), Keywords: "theme dark light 主题 深色 浅色"},
 		{ID: "lang-zh", Title: "语言：简体中文 (zh-CN)", Keywords: "language chinese 中文 简体"},
@@ -85,6 +87,10 @@ func (a *App) renderCommandPalette(c *ui.Context) {
 	case "show-outline":
 		a.Prefs.ShowSidebar = true
 		a.Prefs.SidebarTab = config.SidebarOutline
+	case "show-git-graph":
+		a.ActionShowGitGraphSidebar()
+	case "expand-git-graph":
+		a.ActionExpandGitGraph()
 	case "find-folder":
 		a.Prefs.ShowSidebar = true
 		a.Prefs.SidebarTab = config.SidebarSearch

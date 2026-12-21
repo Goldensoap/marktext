@@ -23,6 +23,7 @@ const (
 	SidebarFiles   = "files"
 	SidebarOutline = "outline"
 	SidebarSearch  = "search"
+	SidebarGit     = "git"
 
 	EOLLF   = "lf"
 	EOLCRLF = "crlf"
@@ -111,7 +112,7 @@ func (p *Preferences) Normalize() {
 		p.EditorMode = ModeLive
 	}
 	switch p.SidebarTab {
-	case SidebarFiles, SidebarOutline, SidebarSearch:
+	case SidebarFiles, SidebarOutline, SidebarSearch, SidebarGit:
 	default:
 		p.SidebarTab = SidebarFiles
 	}

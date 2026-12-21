@@ -44,6 +44,8 @@ func (a *App) renderSidebar(c *ui.Context, pal theme.Palette) {
 					a.renderSearchPanel(c, pal)
 				case config.SidebarOutline:
 					a.renderOutlinePanel(c, pal)
+				case config.SidebarGit:
+					a.renderGitGraphSidebarPanel(c, pal)
 				default:
 					a.renderFilesPanel(c, pal)
 				}
@@ -94,6 +96,9 @@ func (a *App) renderSidebarRail(c *ui.Context, pal theme.Palette) {
 		railBtn("rail-outline", iconRailToc, tr.Sidebar.Outline, a.Prefs.SidebarTab == config.SidebarOutline, func() {
 			a.Prefs.SidebarTab = config.SidebarOutline
 			a.SavePreferences()
+		})
+		railBtn("rail-git", iconRailGit, tr.Sidebar.GitGraph, a.Prefs.SidebarTab == config.SidebarGit, func() {
+			a.ActionShowGitGraphSidebar()
 		})
 
 		ui.Spacer(c)

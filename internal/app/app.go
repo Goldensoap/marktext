@@ -34,6 +34,7 @@ type App struct {
 
 	FolderPath    string
 	FolderRoot    *workspace.Node
+	Git           GitGraphState
 	SearchQuery   string
 	SearchCase    bool
 	SearchResults workspace.SearchSummary
@@ -75,6 +76,7 @@ func New(configPath string, prefs config.Preferences) *App {
 		ConfigPath:       configPath,
 		Prefs:            prefs,
 		Docs:             docs,
+		Git:              newGitGraphState(),
 		SidebarWidth:     float32(prefs.SidebarWidth),
 		SplitPercent:     50,
 		TableRows:        3,
@@ -171,6 +173,15 @@ func (a *App) syncNativeWindowAppearance() {
 // the active document, theme, and locale.
 func (a *App) RefreshWindowChrome() {
 	if a.Win == nil {
+		return
+	}
+	if a.Git.Expanded {
+		title := i18n.T().GitGraph.Title
+		if a.Git.Snapshot != nil && a.Git.Snapshot.RepoName != "" {
+			title = a.Git.Snapshot.RepoName + " — " + title
+		}
+		a.Win.SetTitle(title + " — " + i18n.T().AppName)
+		mygo.App.SetMenu(a.BuildMenu())
 		return
 	}
 	tab := a.Docs.Active()
@@ -326,5 +337,8 @@ func (a *App) handleShortcuts(c *ui.Context) {
 	if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyF) {
 		a.Prefs.ShowSidebar = true
 		a.Prefs.SidebarTab = config.SidebarSearch
+	}
+	if c.Shortcut(ui.Cmd|ui.Shift, ui.KeyG) {
+		a.ActionShowGitGraphSidebar()
 	}
 }
