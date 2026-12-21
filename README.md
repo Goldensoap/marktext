@@ -4,7 +4,7 @@
 
 <div align="center">
   <strong>轻量、极速、纯 Go GPU 原生渲染的开源 Markdown 编辑器</strong><br>
-  彻底移除 Electron 与浏览器内核依赖，基于 <a href="https://github.com/egoist/mygo">MyGo (`mygo/ui`)</a> 构建，开箱默认<strong>简体中文</strong>。<br>
+  彻底移除 Electron 与浏览器内核依赖，源自 <a href="https://github.com/marktext/marktext">marktext/marktext</a> 并基于 <a href="https://github.com/egoist/mygo">MyGo (`mygo/ui`)</a> 重构，开箱默认<strong>简体中文</strong>。<br>
   <sub>支持 Windows、macOS 和 Linux（纯 Go，零 CGO）。</sub>
 </div>
 
@@ -57,6 +57,11 @@ go tool mygo build
 - `internal/document`：多标签页缓冲管理与所见即所得/源码双向无损同步
 - `internal/workspace`：文件夹目录树管理与工作区跨文件搜索
 - `internal/app`：基于 `mygo/ui` 的主窗口视图、侧边栏、工具栏、系统菜单与模态弹窗
+
+## 致谢
+
+- [marktext/marktext](https://github.com/marktext/marktext)：本项目源自原版 MarkText，感谢原作者及开源社区在交互设计、经典主题配色与图标资源上的贡献。
+- [egoist/mygo](https://github.com/egoist/mygo)：提供跨平台纯 Go GPU 原生界面与富文本渲染支持。
 
 ## 许可证
 
